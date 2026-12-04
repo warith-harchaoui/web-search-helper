@@ -114,6 +114,7 @@ const RULES = {
     meta: /^(?:ce (?:chapitre|livre|texte|point|passage)|cette (?:partie|section|sous-section)|la (?:partie|section) (?:précédente|suivante)|nous (?:verrons|reviendrons|allons|venons)|reprenons|rappelons|revenons|on l'a (?:vu|dit)|comme (?:on|nous) l'avons)\b/i,
     lead: /^(?:or|donc|ainsi|aussi|puis|ensuite|enfin|pourtant|cependant|néanmoins|toutefois|d'où|en effet|de fait|dès lors|c'est pourquoi|par ailleurs|en revanche|au contraire)\b[\s,]*/i,
     xref: /\s*\((?:voir|cf\.?)\b[^)]*\)|\s*\(§[^)]*\)/gi,
+    spaceBefore: true,
   },
   en: {
     anaphora: /^(?:it|they|this|that|these|those|its|their|thus|hence|so|yet|but|however|therefore|then)\b/i,
@@ -151,7 +152,10 @@ function tidy(s, rules) {
   let x = s.replace(rules.xref, '');
   const cut = x.replace(rules.lead, '');
   if (cut.length > 25) x = cut.charAt(0).toUpperCase() + cut.slice(1);
-  return x.replace(/\s{2,}/g, ' ').replace(/\s+([,;:.!?…])/g, '$1').trim();
+  x = x.replace(/\s{2,}/g, ' ').replace(/\s+([,.…])/g, '$1');
+  // French keeps a (thin) space before ; : ! ? ; English has none.
+  x = rules.spaceBefore ? x.replace(/\s*([;:!?])(?=\s|$)/g, '\u202F$1') : x.replace(/\s+([;:!?])/g, '$1');
+  return x.trim();
 }
 
 /**
@@ -162,9 +166,12 @@ function tidy(s, rules) {
  * @param {WebSearch} [o.embed] re-score the best sentences one by one
  * @param {number} [o.maxWords=130]
  * @param {number} [o.maxSentences=5]
+ * @param {boolean} [o.oneSection=false] take every sentence from the section
+ *   of the best one: a paragraph rather than a collage, and one source
  * @returns {Promise<{text: string, sources: object[]}|null>}
  */
-export async function composeAnswer(result, { lang, embed, maxWords = 130, maxSentences = 5 } = {}) {
+export async function composeAnswer(result, { lang, embed, maxWords = 130, maxSentences = 5,
+                                              oneSection = false } = {}) {
   if (!result || !result.sure || !result.hits || !result.hits.length) return null;
   const rules = RULES[lang];
   const terms = new Set(result.terms || []);
@@ -208,8 +215,13 @@ export async function composeAnswer(result, { lang, embed, maxWords = 130, maxSe
   }
 
   cands.sort((a, b) => b.score - a.score);
+  // oneSection: the answer is taken from the section of the best sentence
+  // only. Sentences picked from different sections read as a collage; one
+  // section reads as a paragraph, and the reader is sent to one place.
+  const sameSection = (c) => c.hit.doc === cands[0].hit.doc && c.hit.section === cands[0].hit.section;
+  const pool = oneSection ? cands.filter(sameSection) : cands;
   const picked = [];
-  let rest = cands.slice(0, 60);
+  let rest = pool.slice(0, 60);
   let total = 0;
   while (picked.length < maxSentences && rest.length) {
     let best = -1, bestNote = -Infinity;
@@ -232,7 +244,11 @@ export async function composeAnswer(result, { lang, embed, maxWords = 130, maxSe
   }
   if (!picked.length) return null;
 
-  const ordered = [picked[0]].concat(picked.slice(1).sort((a, b) => a.rank - b.rank || a.pos - b.pos));
+  // In one section the best sentence no longer leads: the excerpts keep their
+  // rank, and each one its own sentence order, so the paragraph reads forward.
+  const ordered = oneSection
+    ? picked.slice().sort((a, b) => a.rank - b.rank || a.pos - b.pos)
+    : [picked[0]].concat(picked.slice(1).sort((a, b) => a.rank - b.rank || a.pos - b.pos));
   const said = new Set();
   const pieces = [];
   const kept = [];

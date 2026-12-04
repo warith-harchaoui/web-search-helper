@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chooseRung, probeDevice, measureBandwidth, checkGrounding, splitSentences,
-         JUDGE_PROMPT, parseVerdict, Writer, WebSearch } from '../../src/web_search_helper/assets/web-search.js';
+         JUDGE_PROMPT, parseVerdict, Writer, WebSearch, composeAnswer } from '../../src/web_search_helper/assets/web-search.js';
 
 const here = new URL('.', import.meta.url);
 const plan = JSON.parse(readFileSync(new URL('../../src/web_search_helper/assets/writer-plan.json', here)));
@@ -94,6 +94,27 @@ test('invented sentences, bad citations and uncited answers are not', () => {
 
 test('sentences split on strong punctuation', () => {
   assert.deepEqual(splitSentences('Une phrase. Une autre ! Et M. Dupont dit oui.'), ['Une phrase.', 'Une autre !', 'Et M. Dupont dit oui.']);
+});
+
+test('oneSection keeps the answer in the section of the best sentence', async () => {
+  const hit = (section, text) => ({ doc: 'Billet', section, url: '#' + section, text, o: [text.length], cos: [0] });
+  const result = { sure: true, terms: ['dette', 'loueurs'], hits: [
+    hit('Dette', 'La dette des loueurs de calcul grossit vite. Les banques prêtent aux loueurs contre leurs serveurs.'),
+    hit('Chine', 'En Chine, la dette des loueurs suit un autre chemin, celui des banques publiques.'),
+  ] };
+  const mixed = await composeAnswer(result, { lang: 'fr' });
+  const one = await composeAnswer(result, { lang: 'fr', oneSection: true });
+  assert.ok(mixed.sources.length > 1);
+  assert.deepEqual(one.sources.map((s) => s.section), ['Dette']);
+  assert.ok(!one.text.includes('Chine'));
+});
+
+test('French answers keep the space before a colon, English ones none', async () => {
+  const r = (text, lang) => composeAnswer({ sure: true, terms: ['dette'], hits: [
+    { doc: 'B', section: 'S', url: '', text, o: [text.length], cos: [0] }] }, { lang });
+  assert.equal((await r('La dette des loueurs arrive : 215 milliards de dette.', 'fr')).text,
+    'La dette des loueurs arrive\u202F: 215 milliards de dette.');
+  assert.equal((await r('The dette arrives : 215 billion of dette.', 'en')).text, 'The dette arrives: 215 billion of dette.');
 });
 
 // ---------------------------------------------------------- the judge --

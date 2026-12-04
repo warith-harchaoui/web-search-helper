@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- `composeAnswer(result, { oneSection: true })` takes every sentence from the section of the best one: a paragraph rather than a collage of sections, and a single source to send the reader to.
+
+### Changed
+
+- `calibrate`: when the inside and outside questions overlap, `lex_min`, `sem_min` and `sec_min` are no longer left at their previous values. They are searched together for the fewest questions on the wrong side, a wrongly answered outside question counting double, ties going to the stricter thresholds; `report["search"]` gives the cost before and after. On 24 blog posts with near-topic outside questions, the defaults refused about half of the inside questions.
+- French answers keep a thin space before `;` `:` `!` `?` instead of losing it (`fines : 215`, not `fines: 215`); English ones still have none.
+
 ## [0.4.0] - 2026-11-23
 
 ### Added

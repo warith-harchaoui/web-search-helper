@@ -20,9 +20,13 @@ that this route alone must decide:
 - ``lex_min``: between the best outside BM25 that passed the conjunctive pass
   and the lowest inside one.
 
-When the families overlap, no value separates them; the report says so and
-keeps the previous value. Then the whole rule is replayed, and every question
-that still falls on the wrong side is listed.
+When the families overlap, no value separates them. The three thresholds of
+the multi-word routes are then searched together, for the fewest questions on
+the wrong side, a wrongly answered outside question counting double (an
+invented answer costs more than an honest "I do not know"); ties go to the
+stricter thresholds. Then the whole rule is replayed, and every question that
+still falls on the wrong side is listed. ``report["search"]`` says whether the
+search ran and what it gained.
 
 The question vectors here come from the Python model; the page computes them
 with transformers.js. The two agree to about 1e-2 on cosines, which is why a
@@ -74,6 +78,52 @@ def measure(idx: Index, questions: list[str], inside: bool, embedder) -> list[Me
     return out
 
 
+OUTSIDE_WEIGHT = 2.0
+
+
+def _sure(m: Measure, th: dict) -> bool:
+    kw = {"terms": [1] if m.has_terms else [], "typed": m.typed, "df1": m.df1, "conj": m.conj, "best": m.best}
+    return sure_enough(kw, {"top": m.top, "sectop": m.sectop}, th)
+
+
+def _cost(ms: list[Measure], th: dict) -> float:
+    """Questions on the wrong side, a wrongly answered outside one counting double."""
+    c = 0.0
+    for m in ms:
+        got = _sure(m, th)
+        if got and not m.inside:
+            c += OUTSIDE_WEIGHT
+        elif not got and m.inside:
+            c += 1
+    return c
+
+
+def _cuts(values: list[float], current: float) -> list[float]:
+    """Candidate thresholds: just above each measured value, plus the current one."""
+    return sorted({current} | {round(v + 1e-3, 3) for v in values})
+
+
+def _least_wrong(ms: list[Measure], th: dict) -> dict:
+    """lex_min, sem_min and sec_min searched together for the lowest cost.
+
+    Only multi-word questions move these three; each threshold is tried just
+    above every value measured, so the search is exhaustive on what matters.
+    Ties go to the stricter thresholds."""
+    many = [m for m in ms if m.typed > 1]
+    lex = _cuts([m.best for m in many if m.conj], th["lex_min"])
+    sem = _cuts([m.top for m in many], th["sem_min"])
+    sec = _cuts([m.sectop for m in many], th["sec_min"])
+    best, best_key = dict(th), None
+    for a in sem:
+        for b in sec:
+            for c in lex:
+                t = dict(th, sem_min=a, sec_min=b, lex_min=c)
+                key = (_cost(ms, t), -a, -b, -c)
+                if best_key is None or key < best_key:
+                    best, best_key = t, key
+    return best
+
+
 def _halfway(low_side: list[float], high_side: list[float]):
     """Midpoint between max(low_side) and min(high_side), or None if they overlap."""
     if not low_side or not high_side:
@@ -111,6 +161,12 @@ def calibrate(idx: Index, inside: list[str], outside: list[str], embedder) -> di
         if v is not None:
             th[key] = round(v, 3)
         report["routes"][key] = {"value": th[key], "margin": margin}
+
+    before = _cost(ms, th)
+    if before > 0:
+        found = _least_wrong(ms, th)
+        report["search"] = {"cost_before": before, "cost_after": _cost(ms, found)}
+        th = found
 
     wrong = []
     for m in ms:

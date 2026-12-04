@@ -55,7 +55,7 @@ export class WebSearch {
 
 export function composeAnswer(
   result: SearchResult,
-  o?: { lang?: string; embed?: WebSearch | null; maxWords?: number; maxSentences?: number },
+  o?: { lang?: string; embed?: WebSearch | null; maxWords?: number; maxSentences?: number; oneSection?: boolean },
 ): Promise<Answer | null>;
 
 export function splitSentences(text: string): string[];
