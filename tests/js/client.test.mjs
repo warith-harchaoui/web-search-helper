@@ -109,6 +109,17 @@ test('oneSection keeps the answer in the section of the best sentence', async ()
   assert.ok(!one.text.includes('Chine'));
 });
 
+test('a suggested question is answered from the section of its first hit', async () => {
+  const hit = (section, text, cos) => ({ doc: 'Billet', section, url: '#' + section, text, o: [text.length], cos: [cos] });
+  // The second hit scores higher sentence by sentence; the index measured the first for the suggestion.
+  const hits = [hit('Usage', 'De cet outil, je voulais deux choses.', 0.1),
+                hit('Empreinte', 'Le comble : cette sauvegarde ajoute un commentaire.', 0.9)];
+  const plain = await composeAnswer({ sure: true, terms: [], hits }, { lang: 'fr', oneSection: true });
+  const sug = await composeAnswer({ sure: true, terms: [], hits, suggested: 'À quoi sert-il ?' }, { lang: 'fr', oneSection: true });
+  assert.deepEqual(plain.sources.map((s) => s.section), ['Empreinte']);
+  assert.deepEqual(sug.sources.map((s) => s.section), ['Usage']);
+});
+
 test('French answers keep the space before a colon, English ones none', async () => {
   const r = (text, lang) => composeAnswer({ sure: true, terms: ['dette'], hits: [
     { doc: 'B', section: 'S', url: '', text, o: [text.length], cos: [0] }] }, { lang });

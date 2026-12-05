@@ -24,6 +24,8 @@ export interface SearchResult {
   hits?: Hit[];
   /** Set when the question was refused before any search: by the screen, or by the server's LLM judge. */
   refused?: 'moderation' | 'judge';
+  /** The suggested question this one asks again (see `web-search-helper suggest`); its passage leads the hits. */
+  suggested?: string;
   /** Whether the meaning route took part (the model loaded). */
   semantic?: boolean;
   qv?: Float32Array;

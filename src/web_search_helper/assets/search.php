@@ -454,6 +454,7 @@ function wsh_search(&$I, $q, $qv, $judge = null) {
     $keep = $sem ? wsh_rrf($kw['ranked'], $sem['ranked'], $r['rrf_k'], $r['answer_pool'])
                  : array_slice($kw['ranked'], 0, $r['display_k']);
     if ($sug !== null) {
+        $out['suggested'] = $sug['q'];
         $rest = array_values(array_filter($keep, function ($i) use ($sug) { return $i !== $sug['p']; }));
         $keep = array_merge([$sug['p']], array_slice($rest, 0, max(count($keep), 1) - 1));
     }

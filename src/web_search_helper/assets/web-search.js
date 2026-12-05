@@ -217,8 +217,11 @@ export async function composeAnswer(result, { lang, embed, maxWords = 130, maxSe
   cands.sort((a, b) => b.score - a.score);
   // oneSection: the answer is taken from the section of the best sentence
   // only. Sentences picked from different sections read as a collage; one
-  // section reads as a paragraph, and the reader is sent to one place.
-  const sameSection = (c) => c.hit.doc === cands[0].hit.doc && c.hit.section === cands[0].hit.section;
+  // section reads as a paragraph, and the reader is sent to one place. A
+  // suggested question (result.suggested) keeps the section of the first hit,
+  // the passage measured for it when the index was written.
+  const lead = (result.suggested && cands.find((c) => c.rank === 0)) || cands[0];
+  const sameSection = (c) => c.hit.doc === lead.hit.doc && c.hit.section === lead.hit.section;
   const pool = oneSection ? cands.filter(sameSection) : cands;
   const picked = [];
   let rest = pool.slice(0, 60);

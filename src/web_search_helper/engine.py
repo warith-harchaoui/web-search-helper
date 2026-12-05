@@ -343,7 +343,9 @@ def search(
         else kw["ranked"][: r["display_k"]]
     )
     if sug is not None:
-        # The passage measured for the suggestion leads; the others follow.
+        # The passage measured for the suggestion leads; the others follow, and
+        # the page is told so (composeAnswer then answers from that section).
+        out["suggested"] = sug["q"]
         keep = [sug["p"]] + [i for i in keep if i != sug["p"]][: max(len(keep), 1) - 1]
     out["hits"] = [excerpt(i, qv, kw["terms"], idx) for i in keep]
     return out
