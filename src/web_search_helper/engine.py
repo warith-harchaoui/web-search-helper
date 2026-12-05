@@ -14,7 +14,7 @@ Three signals, two engines, one verdict:
 - **meaning**: the cosine of each passage's best window, and the cosine of the
   best section centroid;
 - **fusion**: reciprocal rank fusion of the two rankings (k = 60);
-- **verdict**: answer only if one of three routes says the corpus treats the
+- **verdict**: answer only if one of four routes says the corpus treats the
   question; otherwise return nothing at all;
 - **suggested questions**: a question the page itself offers (``suggest``
   writes them into the index) is always answered, with the passage measured
@@ -159,12 +159,27 @@ def semantic(qv: np.ndarray, idx: Index) -> dict:
     }
 
 
+#: Weights of the mixed route: the best window's cosine, plus this much of
+#: log(1 + BM25), plus this much when every word was found in one passage.
+#: Measured on 24 blog posts (824 questions) with each post left out in turn.
+MIX_LEX = 0.2
+MIX_CONJ = 0.05
+
+
+def mixed(kw: dict, sem: dict) -> float:
+    """Meaning and words added: a question with some of each, and not enough of
+    either for its own route, still reads as treated."""
+    return sem["top"] + MIX_LEX * math.log1p(max(kw["best"], 0.0)) + MIX_CONJ * (1.0 if kw["conj"] else 0.0)
+
+
 def sure_enough(kw: dict, sem: dict | None, th: dict) -> bool:
-    """The verdict: three routes in OR, because none suffices everywhere.
+    """The verdict: four routes in OR, because none suffices everywhere.
 
     - one typed word: only its PRESENCE decides (it must appear in at least
       ``df_min`` passages); its embedding is too poor to judge;
     - meaning: best window ≥ ``sem_min`` AND best section ≥ ``sec_min``;
+    - mixed: ``mixed(kw, sem)`` ≥ ``mix_min``, when ``calibrate`` set one
+      (absent or None: the route is off, as in indexes built before it);
     - words: every word found in one passage AND its BM25 ≥ ``lex_min``.
     """
     if not kw["terms"]:
@@ -172,6 +187,8 @@ def sure_enough(kw: dict, sem: dict | None, th: dict) -> bool:
     if kw["typed"] == 1:
         return kw["df1"] >= th["df_min"]
     if sem is not None and sem["top"] >= th["sem_min"] and sem["sectop"] >= th["sec_min"]:
+        return True
+    if sem is not None and th.get("mix_min") is not None and mixed(kw, sem) >= th["mix_min"]:
         return True
     return kw["conj"] and kw["best"] >= th["lex_min"]
 

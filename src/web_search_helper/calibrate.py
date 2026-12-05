@@ -1,6 +1,6 @@
 """Measure the thresholds of the "I cannot answer" rule on YOUR corpus.
 
-The engine answers only when one of three routes says the corpus treats the
+The engine answers only when one of four routes says the corpus treats the
 question (see ``engine.sure_enough``). Each route has a threshold, and a
 threshold guessed is a threshold wrong: the cosines move every time the corpus
 is re-indexed. So they are measured, from two lists of questions you write:
@@ -24,7 +24,9 @@ When the families overlap, no value separates them. The three thresholds of
 the multi-word routes are then searched together, for the fewest questions on
 the wrong side, a wrongly answered outside question counting double (an
 invented answer costs more than an honest "I do not know"); ties go to the
-stricter thresholds. Then the whole rule is replayed, and every question that
+stricter thresholds. The mixed route (``mix_min``, see ``engine.mixed``) is
+searched last, over what the three others leave on the wrong side, and stays
+off when it gains nothing. Then the whole rule is replayed, and every question that
 still falls on the wrong side is listed. ``report["search"]`` says whether the
 search ran and what it gained.
 
@@ -39,7 +41,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .engine import lexical, semantic, sure_enough
+from .engine import lexical, mixed, semantic, sure_enough
 from .index import Index
 
 
@@ -124,6 +126,26 @@ def _least_wrong(ms: list[Measure], th: dict) -> dict:
     return best
 
 
+def _mix(ms: list[Measure], th: dict) -> dict:
+    """The mixed route's threshold, searched once the three others are set.
+
+    It only adds answers, so it is kept only where it lowers the cost; ties go
+    to the stricter value, and no gain leaves the route off (None)."""
+    many = [m for m in ms if m.typed > 1 and m.has_terms]
+    off = dict(th, mix_min=None)
+    best, best_key = off, (_cost(ms, off), -float("inf"))
+    for v in sorted({round(_mixed(m) + 1e-3, 3) for m in many}):
+        t = dict(th, mix_min=v)
+        key = (_cost(ms, t), -v)
+        if key < best_key:
+            best, best_key = t, key
+    return best
+
+
+def _mixed(m: Measure) -> float:
+    return mixed({"best": m.best, "conj": m.conj}, {"top": m.top})
+
+
 def _halfway(low_side: list[float], high_side: list[float]):
     """Midpoint between max(low_side) and min(high_side), or None if they overlap."""
     if not low_side or not high_side:
@@ -139,6 +161,8 @@ def calibrate(idx: Index, inside: list[str], outside: list[str], embedder) -> di
     th = dict(idx.meta["thresholds"])
     ms = measure(idx, inside, True, embedder) + measure(idx, outside, False, embedder)
     report: dict = {"thresholds_before": dict(th), "routes": {}}
+    # The three routes are measured without the mixed one, which comes last.
+    th["mix_min"] = None
 
     one = [m for m in ms if m.typed == 1]
     v, margin = _halfway([m.df1 for m in one if not m.inside], [m.df1 for m in one if m.inside])
@@ -167,6 +191,8 @@ def calibrate(idx: Index, inside: list[str], outside: list[str], embedder) -> di
         found = _least_wrong(ms, th)
         report["search"] = {"cost_before": before, "cost_after": _cost(ms, found)}
         th = found
+    th = _mix(ms, dict(th, mix_min=None))
+    report["routes"]["mix_min"] = {"value": th["mix_min"], "cost": _cost(ms, th)}
 
     wrong = []
     for m in ms:

@@ -84,10 +84,12 @@ database. web-search-helper fits there.
   passage scores the cosine of its best window. Each section also has a
   centroid.
 - **Fusion**: reciprocal rank fusion of the two rankings.
-- **Verdict**: the engine answers only when one of three routes says the corpus
+- **Verdict**: the engine answers only when one of four routes says the corpus
   treats the question: the best window *and* the best section are close in
-  meaning, or every word was found with a strong BM25, or (for a one-word
-  query) the word appears in enough passages. Otherwise it returns nothing.
+  meaning; or meaning and words added together pass a threshold (the mixed
+  route, set by `calibrate` only when it helps); or every word was found with
+  a strong BM25; or (for a one-word query) the word appears in enough
+  passages. Otherwise it returns nothing.
   Ranking always returns *something*; only an absolute measure can say "no".
 
 The search is exhaustive. `ann-router` would pick HNSW from 1 000 vectors at a

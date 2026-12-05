@@ -302,6 +302,9 @@ function wsh_sure($kw, $sem, $th) {
     if (!$kw['terms']) return false;
     if ($kw['typed'] === 1) return $kw['df1'] >= $th['df_min'];
     if ($sem !== null && $sem['top'] >= $th['sem_min'] && $sem['sectop'] >= $th['sec_min']) return true;
+    // Mixed route, twin of engine.mixed: off when calibrate set no mix_min.
+    if ($sem !== null && isset($th['mix_min'])
+        && $sem['top'] + 0.2 * log1p(max($kw['best'], 0.0)) + ($kw['conj'] ? 0.05 : 0.0) >= $th['mix_min']) return true;
     return $kw['conj'] && $kw['best'] >= $th['lex_min'];
 }
 

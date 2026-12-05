@@ -89,10 +89,12 @@ base vectorielle. web-search-helper tient dans ce cadre.
   entier ; un passage vaut le cosinus de sa meilleure fenêtre. Chaque section
   a aussi un centroïde.
 - **La fusion** : fusion de rang réciproque des deux classements.
-- **Le verdict** : le moteur ne répond que si l'une de trois voies dit que le
+- **Le verdict** : le moteur ne répond que si l'une de quatre voies dit que le
   corpus traite la question : la meilleure fenêtre *et* la meilleure section
-  sont proches par le sens ; tous les mots sont trouvés avec un BM25 fort ;
-  pour un mot seul, il apparaît dans assez de passages. Sinon il ne rend rien.
+  sont proches par le sens ; le sens et les mots, additionnés, passent un seuil
+  (la voie mixte, que `calibrate` n'allume que si elle aide) ; tous les mots
+  sont trouvés avec un BM25 fort ; pour un mot seul, il apparaît dans assez de
+  passages. Sinon il ne rend rien.
   Un classement rend toujours *quelque chose* ; seule une mesure absolue sait
   dire non.
 
