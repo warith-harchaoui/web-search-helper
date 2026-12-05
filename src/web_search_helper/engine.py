@@ -15,7 +15,11 @@ Three signals, two engines, one verdict:
   best section centroid;
 - **fusion**: reciprocal rank fusion of the two rankings (k = 60);
 - **verdict**: answer only if one of three routes says the corpus treats the
-  question; otherwise return nothing at all.
+  question; otherwise return nothing at all;
+- **suggested questions**: a question the page itself offers (``suggest``
+  writes them into the index) is always answered, with the passage measured
+  for it first, when it is typed again word for word or when its vector is
+  within ``sug_min`` of the suggestion's.
 """
 
 from __future__ import annotations
@@ -28,7 +32,7 @@ import numpy as np
 
 from .index import Index
 from .moderation import refused as _refused
-from .text import tokenize
+from .text import fold, tokenize
 
 
 def max_typos(w: str) -> int:
@@ -172,6 +176,44 @@ def sure_enough(kw: dict, sem: dict | None, th: dict) -> bool:
     return kw["conj"] and kw["best"] >= th["lex_min"]
 
 
+#: Cosine above which a question counts as a suggested one, when the index
+#: does not set ``thresholds["sug_min"]``. Rewordings of one question stay
+#: above it; two different questions on the same subject stay below.
+SUG_MIN = 0.9
+
+
+def same_words(q: str) -> str:
+    """The words of ``q``, folded, for comparing two wordings of one question.
+
+    >>> same_words("  Qu'est-ce que qr4prez ? ")
+    'qu est ce que qr4prez'
+    """
+    return " ".join(re.findall(r"[^\W_]+", fold(q)))
+
+
+def suggested(q: str, qv: np.ndarray | None, idx: Index) -> dict | None:
+    """The suggested question that ``q`` asks again, or None.
+
+    Word for word first (the page's first call carries no vector), then the
+    closest suggestion by cosine, if it reaches ``sug_min``."""
+    sugs = idx.meta.get("suggested") or []
+    if not sugs:
+        return None
+    words = same_words(q)
+    for s in sugs:
+        if same_words(s["q"]) == words:
+            return s
+    if qv is None:
+        return None
+    th = idx.meta["thresholds"].get("sug_min", SUG_MIN)
+    best, best_cos = None, -1.0
+    for s in sugs:
+        c = float(np.dot(np.asarray(s["v"], dtype=np.float64), qv.astype(np.float64)))
+        if c > best_cos:
+            best, best_cos = s, c
+    return best if best_cos >= th else None
+
+
 def rrf(a: list[int], b: list[int], k: int, top: int) -> list[int]:
     scores: dict[int, float] = {}
     for ranking in (a, b):
@@ -279,7 +321,8 @@ def search(
         return {"sure": False, "refused": why, "terms": []}
     kw = lexical(q, idx)
     sem = semantic(qv, idx) if qv is not None else None
-    sure = sure_enough(kw, sem, idx.meta["thresholds"])
+    sug = suggested(q, qv, idx)
+    sure = sug is not None or sure_enough(kw, sem, idx.meta["thresholds"])
     out: dict = {"sure": sure, "terms": kw["terms"]}
     if explain:
         out["explain"] = {
@@ -289,6 +332,7 @@ def search(
             "typed": kw["typed"],
             "top": sem["top"] if sem else None,
             "sectop": sem["sectop"] if sem else None,
+            "suggested": sug["q"] if sug else None,
         }
     if not sure:
         return out
@@ -298,5 +342,8 @@ def search(
         if sem
         else kw["ranked"][: r["display_k"]]
     )
+    if sug is not None:
+        # The passage measured for the suggestion leads; the others follow.
+        keep = [sug["p"]] + [i for i in keep if i != sug["p"]][: max(len(keep), 1) - 1]
     out["hits"] = [excerpt(i, qv, kw["terms"], idx) for i in keep]
     return out

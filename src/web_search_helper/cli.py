@@ -135,6 +135,27 @@ def calibrate(index, inside, outside, write):
 
 @main.command()
 @click.argument("index", type=click.Path(exists=True))
+@click.argument("questions", type=click.Path(exists=True))
+@click.option(
+    "--sug-min", type=float, default=None, help="Cosine above which a question asks a suggestion again (0.9)."
+)
+@click.option("--write/--dry-run", default=False, help="Write the suggestions into INDEX.")
+def suggest(index, questions, sug_min, write):
+    """Make sure the questions your page offers (one per line in QUESTIONS) are answered."""
+    from .index import load, save
+    from .suggest import suggest as run
+
+    idx = load(index)
+    model = idx.meta["model"]
+    rep = run(idx, _lines(questions), _embedder(model["python"], model["browser"]), sug_min)
+    click.echo(json.dumps(rep, ensure_ascii=False, indent=2))
+    if write:
+        save(idx, index)
+        click.echo(f"{len(idx.meta['suggested'])} suggestions written to {index}", err=True)
+
+
+@main.command()
+@click.argument("index", type=click.Path(exists=True))
 @click.argument("question")
 @click.option("--words-only", is_flag=True, help="Do not embed the question (the first call of the page).")
 @click.option("--explain", is_flag=True, help="Show the measures behind the verdict.")

@@ -4,6 +4,7 @@
 
 ### Added
 
+- `suggest INDEX QUESTIONS --write`: the questions a page offers are written into the index (`meta["suggested"]`: text, vector, best passage), and both twins answer them, that passage first, when they come back word for word (the first call, which has no vector, included) or within `sug_min` (default 0.9) of a suggestion's vector. The report says whether the rule alone would have answered and which section now does. On 24 blog posts, 28 of the 72 suggested questions were refused before; none now. The closest outside question stood at 0.84 from a suggestion, the in-corpus rewordings at 0.91 to 0.96.
 - `composeAnswer(result, { oneSection: true })` takes every sentence from the section of the best one: a paragraph rather than a collage of sections, and a single source to send the reader to.
 
 ### Changed

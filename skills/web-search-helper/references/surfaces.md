@@ -9,7 +9,7 @@ import web_search_helper as wsh
 Public API (`web_search_helper.__all__`): `read_corpus`, `read_jsonl`,
 `Passage`, `HashEmbedder`, `SentenceTransformerEmbedder`, `DEFAULT_MODEL`,
 `MODELS`, `build`, `from_vectors`, `vectors_from_int8`, `Index`, `save`,
-`load`, `search`, `calibrate`, `install`, `serve`, `bench`, `check_online`.
+`load`, `search`, `calibrate`, `suggest`, `install`, `serve`, `bench`, `check_online`.
 
 `build` cuts, embeds and indexes passages; `save` writes the index as a PHP
 file that answers 404 when requested by URL. `search` is `engine.py`, the

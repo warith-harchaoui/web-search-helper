@@ -200,6 +200,9 @@ web-search-helper build corpus/ -o build/fr.php --lang fr
 # 2. Measure the thresholds on questions the corpus answers and questions it does not.
 web-search-helper calibrate build/fr.php --inside inside.txt --outside outside.txt --write
 
+# 2b. The questions your page suggests (one per line) are always answered, their best passage first.
+web-search-helper suggest build/fr.php suggested.txt --write
+
 # 3. Try a question, as the server will answer it.
 web-search-helper search build/fr.php "Quelle est la parabole de l'éléphant ?" --explain
 

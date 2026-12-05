@@ -214,6 +214,9 @@ web-search-helper build corpus/ -o build/fr.php --lang fr
 # 2. Mesurer les seuils sur des questions auxquelles le corpus répond, puis sur d'autres auxquelles il ne répond pas.
 web-search-helper calibrate build/fr.php --inside dedans.txt --outside dehors.txt --write
 
+# 2b. Les questions que votre page suggère (une par ligne) reçoivent toujours une réponse, leur meilleur passage en tête.
+web-search-helper suggest build/fr.php suggestions.txt --write
+
 # 3. Essayer une question, telle que le serveur y répondra.
 web-search-helper search build/fr.php "Quelle est la parabole de l'éléphant ?" --explain
 

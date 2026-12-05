@@ -15,6 +15,7 @@ from __future__ import annotations
 __version__ = "0.4.0"
 
 from .calibrate import calibrate
+from .suggest import suggest
 from .corpus import Passage, read_corpus, read_jsonl
 from .embed import DEFAULT_MODEL, MODELS, HashEmbedder, SentenceTransformerEmbedder
 from .engine import search
@@ -31,6 +32,7 @@ __all__ = [
     "bench",
     "build",
     "calibrate",
+    "suggest",
     "check_online",
     "from_vectors",
     "install",

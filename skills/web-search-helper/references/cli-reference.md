@@ -19,6 +19,7 @@ Commands:
   install       Copy search.php, web-search.js and INDEXES into the SITE...
   search        Ask INDEX a QUESTION, as search.php would answer it.
   serve         Serve SITE with `php -S`, as the hosting would.
+  suggest       Make sure the questions your page offers (one per line in...
 ```
 
 ### `web-search-helper build`
@@ -56,6 +57,21 @@ Options:
   --inside PATH        Questions the corpus answers, one per line.  [required]
   --outside PATH       Questions it does not answer, one per line.  [required]
   --write / --dry-run  Write the new thresholds into INDEX.
+  -h, --help           Show this message and exit.
+```
+
+### `web-search-helper suggest`
+
+```text
+Usage: web-search-helper suggest [OPTIONS] INDEX QUESTIONS
+
+  Make sure the questions your page offers (one per line in QUESTIONS) are
+  answered.
+
+Options:
+  --sug-min FLOAT      Cosine above which a question asks a suggestion again
+                       (0.9).
+  --write / --dry-run  Write the suggestions into INDEX.
   -h, --help           Show this message and exit.
 ```
 

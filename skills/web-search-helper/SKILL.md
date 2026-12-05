@@ -44,6 +44,7 @@ sentence-transformers; without it only the `hash` dry-run model works).
 ```bash
 web-search-helper build corpus/ -o build/fr.php --lang fr     # .jsonl, Markdown or a folder
 web-search-helper calibrate build/fr.php --inside in.txt --outside out.txt --write
+web-search-helper suggest build/fr.php suggested.txt --write   # the page's suggested questions
 web-search-helper search build/fr.php "a question" --explain   # what the server will answer
 web-search-helper install site/ build/fr.php build/en.php       # search.php + web-search.js + data
 web-search-helper serve site/                                   # php -S, local twin of the host
@@ -61,6 +62,10 @@ One index per language; the page says which language it asks. In the page:
   vocabulary. Report the margins `calibrate` prints; a margin under 0.02 on a
   cosine is fragile, because the browser's model and the Python one differ by
   about that much.
+- **Suggest after calibrating.** A page that offers ready-made questions
+  promises an answer to each; short ones often fall below the thresholds.
+  `suggest` records them in the index, and the report says which section now
+  answers each: a wrong section means the suggestion needs rewriting.
 - **Never ship the raw corpus.** The index file is a PHP script that answers
   404; also upload `search-data/.htaccess`. Run `check-online` after every
   upload and report any leak.

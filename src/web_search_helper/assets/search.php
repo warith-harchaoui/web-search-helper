@@ -305,6 +305,29 @@ function wsh_sure($kw, $sem, $th) {
     return $kw['conj'] && $kw['best'] >= $th['lex_min'];
 }
 
+// Suggested questions: twin of engine.suggested. A question the page offers
+// is answered, its measured passage first, when typed again word for word or
+// when its vector is within sug_min (default 0.9) of the suggestion's.
+function wsh_same_words($q) {
+    preg_match_all('/[\p{L}\p{N}]+/u', wsh_fold($q), $m);
+    return implode(' ', $m[0]);
+}
+
+function wsh_suggested($q, $qv, &$I) {
+    $sugs = $I['meta']['suggested'] ?? [];
+    if (!$sugs) return null;
+    $words = wsh_same_words($q);
+    foreach ($sugs as $s) if (wsh_same_words($s['q']) === $words) return $s;
+    if ($qv === null) return null;
+    $th = $I['meta']['thresholds']['sug_min'] ?? 0.9;
+    $best = null; $bestCos = -1.0;
+    foreach ($sugs as $s) {
+        $c = wsh_dot($s['v'], $qv, $I['dim']);
+        if ($c > $bestCos) { $best = $s; $bestCos = $c; }
+    }
+    return $bestCos >= $th ? $best : null;
+}
+
 function wsh_rrf($a, $b, $k, $top) {
     $scores = [];
     foreach ([$a, $b] as $ranking) {
@@ -423,12 +446,17 @@ function wsh_search(&$I, $q, $qv, $judge = null) {
     if ($why !== null) return ['sure' => false, 'refused' => $why, 'terms' => []];
     $kw = wsh_lexical($q, $I);
     $sem = $qv !== null ? wsh_semantic($qv, $I) : null;
-    $sure = wsh_sure($kw, $sem, $I['meta']['thresholds']);
+    $sug = wsh_suggested($q, $qv, $I);
+    $sure = $sug !== null || wsh_sure($kw, $sem, $I['meta']['thresholds']);
     $out = ['sure' => $sure, 'terms' => $kw['terms']];
     if (!$sure) return $out;
     $r = $I['meta']['ranking'];
     $keep = $sem ? wsh_rrf($kw['ranked'], $sem['ranked'], $r['rrf_k'], $r['answer_pool'])
                  : array_slice($kw['ranked'], 0, $r['display_k']);
+    if ($sug !== null) {
+        $rest = array_values(array_filter($keep, function ($i) use ($sug) { return $i !== $sug['p']; }));
+        $keep = array_merge([$sug['p']], array_slice($rest, 0, max(count($keep), 1) - 1));
+    }
     $out['hits'] = [];
     foreach ($keep as $i) $out['hits'][] = wsh_excerpt($i, $qv, $kw['terms'], $I);
     return $out;
