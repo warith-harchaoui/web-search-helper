@@ -218,7 +218,7 @@ web-search-helper check-online https://example.org/search/ --lang fr
 ```
 
 JSONL records: `{"text": "...", "doc": "Book title", "section": "Chapter 2", "url": "page.html#x", "meta": {...}}`.
-`meta` is passed through to the browser untouched.
+`meta` is passed through to the browser untouched. One key is read by `composeAnswer`: `"aside": true` marks a supporting passage (a figure's alt text, a note), which never opens an answer while a prose sentence can.
 
 ## In the page
 

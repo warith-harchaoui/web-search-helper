@@ -232,7 +232,7 @@ web-search-helper check-online https://exemple.org/recherche/ --lang fr
 ```
 
 Enregistrements JSONL : `{"text": "...", "doc": "Titre du livre", "section": "Chapitre 2", "url": "page.html#x", "meta": {...}}`.
-`meta` est transmis tel quel au navigateur.
+`meta` est transmis tel quel au navigateur. `composeAnswer` en lit une seule clé : `"aside": true` marque un passage d'appoint (le texte alternatif d'une figure, une note), qui n'ouvre jamais une réponse tant qu'une phrase de texte courant le peut.
 
 ## Dans la page
 

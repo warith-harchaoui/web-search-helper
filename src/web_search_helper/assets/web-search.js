@@ -224,12 +224,22 @@ export async function composeAnswer(result, { lang, embed, maxWords = 130, maxSe
   // section reads as a paragraph, and the reader is sent to one place. A
   // suggested question (result.suggested) keeps the section of the first hit,
   // the passage measured for it when the index was written.
-  const lead = (result.suggested && cands.find((c) => c.rank === 0)) || cands[0];
+  // A passage marked meta.aside (a figure's alt text, a note) never opens an
+  // answer while a prose sentence can: "Screenshot of the form…" says what a
+  // picture shows, not what the reader asked.
+  const prose = (c) => !(c.hit.meta && c.hit.meta.aside);
+  const lead = (result.suggested && cands.find((c) => c.rank === 0 && prose(c)))
+    || cands.find(prose) || cands[0];
   const sameSection = (c) => c.hit.doc === lead.hit.doc && c.hit.section === lead.hit.section;
   const pool = oneSection ? cands.filter(sameSection) : cands;
   const picked = [];
   let rest = pool.slice(0, 60);
   let total = 0;
+  if (rest.includes(lead) && lead.words <= maxWords) {
+    rest.splice(rest.indexOf(lead), 1);
+    picked.push(lead);
+    total = lead.words;
+  }
   while (picked.length < maxSentences && rest.length) {
     let best = -1, bestNote = -Infinity;
     rest.forEach((c, i) => {
@@ -253,9 +263,10 @@ export async function composeAnswer(result, { lang, embed, maxWords = 130, maxSe
 
   // In one section the best sentence no longer leads: the excerpts keep their
   // rank, and each one its own sentence order, so the paragraph reads forward.
+  const byPlace = (a, b) => prose(b) - prose(a) || a.rank - b.rank || a.pos - b.pos;
   const ordered = oneSection
-    ? picked.slice().sort((a, b) => a.rank - b.rank || a.pos - b.pos)
-    : [picked[0]].concat(picked.slice(1).sort((a, b) => a.rank - b.rank || a.pos - b.pos));
+    ? picked.slice().sort(byPlace)
+    : [picked[0]].concat(picked.slice(1).sort(byPlace));
   const said = new Set();
   const pieces = [];
   const kept = [];

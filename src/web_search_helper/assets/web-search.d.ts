@@ -4,6 +4,7 @@ export interface Hit {
   doc: string;
   section: string;
   url: string;
+  /** Passed through from the corpus; `aside: true` keeps the passage out of an answer's opening. */
   meta: Record<string, unknown>;
   /** An excerpt, never the whole passage. */
   text: string;

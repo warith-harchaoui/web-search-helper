@@ -120,6 +120,19 @@ test('a suggested question is answered from the section of its first hit', async
   assert.deepEqual(sug.sources.map((s) => s.section), ['Usage']);
 });
 
+test('an aside (a figure caption) never opens the answer', async () => {
+  const hit = (text, cos, meta) => ({ doc: 'Billet', section: 'Formulaire', url: '#f', text, o: [text.length], cos: [cos], meta });
+  // The caption scores higher; the prose sentence still leads, the caption follows.
+  const hits = [hit('Figure : Capture du formulaire de qr4prez, avec la photo carrée.', 0.9, { aside: true }),
+                hit('Le formulaire demande un nom, une photo carrée et une personnalité.', 0.5)];
+  for (const oneSection of [false, true]) {
+    const r = await composeAnswer({ sure: true, terms: [], hits }, { lang: 'fr', oneSection });
+    assert.ok(r.text.startsWith('Le formulaire'), r.text);
+  }
+  const alone = await composeAnswer({ sure: true, terms: [], hits: [hits[0]] }, { lang: 'fr' });
+  assert.ok(alone.text.startsWith('Figure'));
+});
+
 test('French answers keep the space before a colon, English ones none', async () => {
   const r = (text, lang) => composeAnswer({ sure: true, terms: ['dette'], hits: [
     { doc: 'B', section: 'S', url: '', text, o: [text.length], cos: [0] }] }, { lang });
