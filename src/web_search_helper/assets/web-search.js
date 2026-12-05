@@ -154,7 +154,11 @@ function tidy(s, rules) {
   if (cut.length > 25) x = cut.charAt(0).toUpperCase() + cut.slice(1);
   x = x.replace(/\s{2,}/g, ' ').replace(/\s+([,.…])/g, '$1');
   // French keeps a (thin) space before ; : ! ? ; English has none.
-  x = rules.spaceBefore ? x.replace(/\s*([;:!?])(?=\s|$)/g, '\u202F$1') : x.replace(/\s+([;:!?])/g, '$1');
+  // French: a no-break space before the colon, a narrow one before ; ! ? (the
+  // narrow one alone before a colon reads as no space at all in most fonts).
+  x = rules.spaceBefore
+    ? x.replace(/\s*([;:!?])(?=\s|$)/g, (m, p) => (p === ':' ? '\u00A0' : '\u202F') + p)
+    : x.replace(/\s+([;:!?])/g, '$1');
   return x.trim();
 }
 

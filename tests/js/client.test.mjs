@@ -124,7 +124,8 @@ test('French answers keep the space before a colon, English ones none', async ()
   const r = (text, lang) => composeAnswer({ sure: true, terms: ['dette'], hits: [
     { doc: 'B', section: 'S', url: '', text, o: [text.length], cos: [0] }] }, { lang });
   assert.equal((await r('La dette des loueurs arrive : 215 milliards de dette.', 'fr')).text,
-    'La dette des loueurs arrive\u202F: 215 milliards de dette.');
+    'La dette des loueurs arrive\u00A0: 215 milliards de dette.');
+  assert.equal((await r('La dette arrive vite ; 215 milliards de dette.', 'fr')).text.includes('vite\u202F;'), true);
   assert.equal((await r('The dette arrives : 215 billion of dette.', 'en')).text, 'The dette arrives: 215 billion of dette.');
 });
 
