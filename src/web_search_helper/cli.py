@@ -28,7 +28,25 @@ def _lines(path: str) -> list[str]:
     ]
 
 
+class _Group(click.Group):
+    """The command group, whose console never refuses a character.
+
+    Redirected on Windows (``--help > help.txt``, a CI log), stdout takes the
+    legacy code page, cp1252, which has neither ⭐️ nor →: the last line of the
+    help killed the command. ``errors="replace"`` prints ``?`` for those and
+    leaves every other character as it is. ``main`` is the group itself, so the
+    reconfiguration lives in the group's own entry.
+    """
+
+    def main(self, *args, **kwargs):
+        for stream in (sys.stdout, sys.stderr):
+            if hasattr(stream, "reconfigure"):
+                stream.reconfigure(errors="replace")
+        return super().main(*args, **kwargs)
+
+
 @click.group(
+    cls=_Group,
     context_settings={"help_option_names": ["-h", "--help"]},
     epilog="⭐️ on GitHub: https://github.com/warith-harchaoui/web-search-helper",
 )
