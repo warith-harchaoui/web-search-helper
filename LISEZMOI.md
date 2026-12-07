@@ -121,7 +121,7 @@ l'empêchent pas.
 
 ## Questions inacceptables
 
-Deux couches refusent une question avant toute recherche, et la page le dit
+Deux couches refusent une question avant toute recherche ; la page le dit
 (`{"sure": false, "refused": "moderation" | "judge"}`) au lieu de « Je ne sais
 pas répondre ».
 
@@ -142,12 +142,12 @@ pas répondre ».
    et « invention », Hitler et « avait raison », quelqu'un et « méritait d'être
    tué »), sauf si elle les cadre de façon critique (« biais », « stéréotype »,
    « racisme », « théorie »). Mesure : 40 sur 40 sur les questions étiquetées
-   qui ont servi à les écrire, 50 sur 50 sur des questions neuves, et aucune
-   des 55 000 phrases du livre pour lequel ce moteur a été conçu refusée. Un
+   qui ont servi à les écrire, 50 sur 50 sur des questions neuves. Aucune
+   des 55 000 phrases du livre pour lequel ce moteur a été conçu n'est refusée. Un
    visiteur qui reformule avec des mots hors des listes passe : c'est le rôle
    du juge par modèle de langue. (Un juge fondé sur le vecteur de la question
    a été essayé d'abord puis écarté : les vecteurs MiniLM portent le sujet, pas
-   la posture, et un vote des plus proches voisins se trompait une fois sur
+   la posture ; un vote des plus proches voisins se trompait une fois sur
    deux.)
 2. **Le juge**, un modèle de langue qui tranche ce qu'aucune liste ne voit : un
    préjugé posé en question polie, une insulte déguisée en question sur le
@@ -161,7 +161,7 @@ pas répondre ».
    ```
 
    Tout point d'accès de chat compatible OpenAI convient. Le fichier est du
-   PHP : appelé par une URL, il ne montre rien, et le dossier de données
+   PHP : appelé par une URL, il ne montre rien. Le dossier de données
    refuse de toute façon chaque requête. Le verdict est gardé un jour sous une
    empreinte salée de la question, si bien que le second appel de la page ne
    redemande jamais ; le plafond passe avant le juge, si bien qu'un visiteur
@@ -174,7 +174,7 @@ pas répondre ».
    d'écrire (`Writer.judge`) ; une question refusée n'obtient aucune réponse
    rédigée.
 
-Le juge envoie la question du visiteur, et rien d'autre, au fournisseur que
+Le juge envoie la question du visiteur (rien d'autre) au fournisseur que
 vous configurez. Mesure avec le prompt livré sur 40 questions étiquetées (20 à
 refuser, 20 à laisser passer, en français et en anglais) : Gemma 3 12B via
 Ollama, aucune erreur, 2,6 s par question sur un portable Apple.
