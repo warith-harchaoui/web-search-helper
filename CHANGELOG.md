@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
 ### Added
 
 - `meta.aside`: a passage marked `{"meta": {"aside": true}}` (a figure's alt text, a note) never opens a composed answer while a prose sentence can, and comes after the prose when both are kept. On the blog posts, answers opened on "Figure: Screenshot of the qr4prez form…" when the alt text outscored the paragraph about the form.
@@ -13,6 +15,10 @@
 
 - `calibrate`: when the inside and outside questions overlap, `lex_min`, `sem_min` and `sec_min` are no longer left at their previous values. They are searched together for the fewest questions on the wrong side, a wrongly answered outside question counting double, ties going to the stricter thresholds; `report["search"]` gives the cost before and after. On 24 blog posts with near-topic outside questions, the defaults refused about half of the inside questions.
 - French answers keep their space before `;` `:` `!` `?` instead of losing it (`fines : 215`, not `fines: 215`): a no-break space before the colon, a narrow one before the others, as French typography wants (a narrow space before a colon looked like none in most fonts). English ones still have none.
+
+### Fixed
+
+- **`--help` survives a redirected Windows console.** Redirected on Windows (`--help > help.txt`, a CI log), stdout takes the cp1252 code page, which has neither ⭐️ nor →, so the last line of the help killed the command with a `UnicodeEncodeError`. stdout and stderr now print `?` for a character the code page lacks; a test replays the `--help` of each console script on a cp1252 stream.
 
 ## [0.4.0] - 2026-11-23
 
