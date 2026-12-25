@@ -54,7 +54,7 @@ def test_the_command_answers_help(name: str, module: str, func: str) -> None:
     if name.endswith("-api"):
         pytest.importorskip("fastapi")
     if name.endswith("-mcp"):
-        pytest.importorskip("fastapi_mcp")
+        pytest.importorskip("fastmcp")
     code = f"import sys; from {module} import {func}; sys.argv[0] = {name!r}; {func}()"
     env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(ROOT / "src"), os.environ.get("PYTHONPATH", "")])}
     proc = subprocess.run(

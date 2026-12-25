@@ -1,6 +1,6 @@
 """MCP server (optional ``[mcp]`` extra): the API's routes as agent tools.
 
-``fastapi-mcp`` is mounted at ``/mcp`` on a copy of :mod:`web_search_helper.api`'s
+``fastmcp`` is mounted at ``/mcp`` on a copy of :mod:`web_search_helper.api`'s
 app; the tools are exactly the routes listed below, by their ``operation_id``,
 so the MCP door can never drift from the REST one.
 
@@ -16,8 +16,11 @@ Author: Warith Harchaoui <warithmetics@deraison.ai>
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+
 try:
-    from fastapi_mcp import FastApiMCP
+    from fastmcp import FastMCP
+    from fastmcp.server.providers.openapi import MCPType
 except ImportError as exc:  # pragma: no cover - exercised only without the extra
     raise ImportError(
         "the MCP server needs the [mcp] extra. Run: pip install 'web-search-helper[mcp]'"
@@ -32,8 +35,25 @@ EXPOSED = ["indexes", "search", "calibrate", "check_online"]
 
 
 def build_server(app):
-    mcp = FastApiMCP(app, include_operations=EXPOSED)
-    mcp.mount_http()
+    """Mount the MCP server (allowlisted operations) onto ``app``."""
+    allowed = set(EXPOSED)
+    mcp = FastMCP.from_fastapi(
+        app=app,
+        name=app.title,
+        route_map_fn=lambda route, _t: MCPType.TOOL if route.operation_id in allowed else MCPType.EXCLUDE,
+    )
+    mcp_app = mcp.http_app(path="/mcp", json_response=True)
+    orig_lifespan = app.router.lifespan_context
+
+    @asynccontextmanager
+    async def _combined_lifespan(target_app):
+        async with orig_lifespan(target_app):
+            async with mcp_app.lifespan(target_app):
+                yield
+
+    app.router.lifespan_context = _combined_lifespan
+    for route in mcp_app.routes:
+        app.router.routes.append(route)
     return mcp
 
 

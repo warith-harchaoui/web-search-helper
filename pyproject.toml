@@ -35,9 +35,8 @@ embed = ["sentence-transformers>=3"]
 # PHP timing.
 route = ["ann-router>=0.3"]
 api = ["fastapi>=0.111,<1", "uvicorn>=0.30,<1"]
-# fastapi-mcp 0.4.x breaks on mcp 2 (positional Server() signature), as
 # elsewhere in the suite.
-mcp = ["fastapi-mcp>=0.4,<1", "mcp<2,>=1.20", "fastapi>=0.111,<1", "uvicorn>=0.30,<1"]
+mcp = ["fastmcp>=3.4,<4; python_version < '3.11'", "fastmcp>=4.0,<5; python_version >= '3.11'", "fastapi>=0.111,<1", "uvicorn>=0.30,<1"]
 dev = ["pytest>=7", "ruff>=0.6", "httpx>=0.27"]
 
 [project.scripts]

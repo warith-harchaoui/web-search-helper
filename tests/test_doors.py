@@ -54,7 +54,7 @@ def test_health(client):
 
 
 def test_mcp_tools():
-    pytest.importorskip("fastapi_mcp")
+    pytest.importorskip("fastmcp")
     from web_search_helper import mcp_server
 
     paths = {r.path for r in mcp_server.app.routes}
