@@ -17,7 +17,11 @@ logger = logging.getLogger(__name__)
 def _embedder(model: str, browser: str | None):
     from .embed import make_embedder
 
-    return make_embedder(model, browser)
+    try:
+        return make_embedder(model, browser)
+    except ImportError as exc:
+        # One line that says what to install, not a traceback that buries it.
+        raise click.ClickException(str(exc)) from exc
 
 
 def _lines(path: str) -> list[str]:

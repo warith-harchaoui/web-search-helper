@@ -196,6 +196,19 @@ Ubuntu).
 ```bash
 pip install 'web-search-helper[embed]'
 
+# 0. A five-passage sample corpus, then the three question files.
+mkdir -p corpus
+cat > corpus/elephant.jsonl <<'JSONL'
+{"text": "La parabole de l'éléphant raconte six aveugles qui touchent chacun une partie de l'animal.", "doc": "Contes", "section": "L'éléphant"}
+{"text": "Chacun décrit l'éléphant d'après la seule partie qu'il touche : une corde, un mur, un tronc d'arbre.", "doc": "Contes", "section": "L'éléphant"}
+{"text": "La morale : chacun tient une part de vérité, aucun ne voit le tout.", "doc": "Contes", "section": "L'éléphant"}
+{"text": "Le renard et le corbeau est une fable de La Fontaine sur la flatterie.", "doc": "Contes", "section": "Le corbeau"}
+{"text": "Le corbeau, flatté par le renard, ouvre le bec et laisse tomber son fromage.", "doc": "Contes", "section": "Le corbeau"}
+JSONL
+printf '%s\n' "Que touchent les aveugles ?" "Quelle est la morale de l'éléphant ?" "Que fait le corbeau ?" > inside.txt
+printf '%s\n' "Quel temps fera-t-il demain ?" "Comment réparer un vélo ?" "Qui a gagné le match ?" > outside.txt
+printf '%s\n' "Quelle est la parabole de l'éléphant ?" > suggested.txt
+
 # 1. Index: a .jsonl (one passage per line), a Markdown file or a folder of them.
 web-search-helper build corpus/ -o build/fr.php --lang fr
 
@@ -209,12 +222,13 @@ web-search-helper suggest build/fr.php suggested.txt --write
 web-search-helper search build/fr.php "Quelle est la parabole de l'éléphant ?" --explain
 
 # 4. Copy the endpoint, the client and the index into the site; serve it locally.
-web-search-helper install site/ build/fr.php build/en.php --demo
-web-search-helper serve site/        # http://127.0.0.1:8765/demo.html?lang=fr (or ?lang=en)
+web-search-helper install site/ build/fr.php --demo
+web-search-helper serve site/        # http://127.0.0.1:8765/demo.html?lang=fr
 
 # 5. Time the PHP engine; after upload, check that nothing leaks.
 web-search-helper bench build/fr.php
-web-search-helper check-online https://example.org/search/ --lang fr
+URL=https://your-site.example/search/   # where you uploaded site/
+web-search-helper check-online "$URL" --lang fr
 ```
 
 JSONL records: `{"text": "...", "doc": "Book title", "section": "Chapter 2", "url": "page.html#x", "meta": {...}}`.

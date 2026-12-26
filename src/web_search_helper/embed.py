@@ -46,7 +46,16 @@ class SentenceTransformerEmbedder:
     """A sentence-transformers model, cut into windows by its own tokenizer."""
 
     def __init__(self, name: str = DEFAULT_MODEL, browser: str | None = None):
-        from sentence_transformers import SentenceTransformer
+        try:
+            from sentence_transformers import SentenceTransformer
+        except ImportError as exc:
+            # The base install has no model library: say which extra brings
+            # it, and the weightless model that runs without one.
+            raise ImportError(
+                f"the {name!r} model needs the [embed] extra. Run: "
+                "pip install 'web-search-helper[embed]', or pass --model hash "
+                "for a dry run without weights."
+            ) from exc
 
         if browser is None and name not in MODELS:
             raise ValueError(

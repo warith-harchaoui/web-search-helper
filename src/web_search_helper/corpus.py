@@ -113,11 +113,21 @@ def passages_from_markdown(source: str, name: str, target_words: int = 220) -> l
 
 
 def read_folder(folder: str | Path, target_words: int = 220) -> list[Passage]:
-    """Every ``.md``, ``.markdown`` and ``.txt`` file under ``folder``, sorted by path."""
+    """Every ``.jsonl``, ``.md``, ``.markdown`` and ``.txt`` file under ``folder``, sorted by path.
+
+    ``.jsonl`` files were skipped until 2026-12-26, though the README and
+    :func:`read_corpus` both promised "a folder of them": a folder holding
+    only JSONL came back as an empty corpus.
+    """
     folder = Path(folder)
     out: list[Passage] = []
     for f in sorted(folder.rglob("*")):
-        if f.suffix.lower() in {".md", ".markdown", ".txt"} and osh.file_exists(str(f)):
+        if not osh.file_exists(str(f)):
+            continue
+        suffix = f.suffix.lower()
+        if suffix == ".jsonl":
+            out.extend(read_jsonl(f))
+        elif suffix in {".md", ".markdown", ".txt"}:
             out.extend(passages_from_markdown(f.read_text(encoding="utf-8"), f.name, target_words))
     return out
 
