@@ -29,6 +29,8 @@ Author: Warith Harchaoui <warithmetics@deraison.ai>
 
 from __future__ import annotations
 
+import sys
+
 import os
 import re
 from functools import lru_cache
@@ -39,9 +41,12 @@ try:
     from fastapi.responses import FileResponse, HTMLResponse
     from pydantic import BaseModel
 except ImportError as exc:  # pragma: no cover - exercised only without the extra
-    raise ImportError(
-        "the HTTP API needs the [api] extra. Run: pip install 'web-search-helper[api]'"
-    ) from exc
+    _msg = "the HTTP API needs the [api] extra. Run: pip install 'web-search-helper[api]'"
+    # Run as the console script, a traceback would bury this one useful line;
+    # a library import keeps the ImportError its callers catch.
+    if os.path.basename(sys.argv[0]).startswith("web-search-helper-api"):
+        raise SystemExit(_msg) from None
+    raise ImportError(_msg) from exc
 
 import numpy as np
 import os_helper as osh
