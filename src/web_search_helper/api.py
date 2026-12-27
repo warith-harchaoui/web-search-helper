@@ -67,7 +67,7 @@ def data_dir() -> Path:
 
 
 @lru_cache(maxsize=8)
-def _index(path: str, mtime: float) -> Index:
+def _index(path: str, _mtime: float) -> Index:
     return load(path)
 
 
