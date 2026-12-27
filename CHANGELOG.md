@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **The MCP (Model Context Protocol) surface runs on FastMCP.** Installing the `[mcp]` extra now pulls `fastmcp` in place of `fastapi-mcp` and its `mcp<2` cap, which clashed with every package needing version 2 of the `mcp` library. Python 3.11 and later get fastmcp 4, built on `mcp` 2.x, while Python 3.10 gets fastmcp 3, which stays on `mcp` 1.x. Every HTTP route is published as a tool at the same `/mcp` path, as before.
+
+### Fixed
+
+- **A corpus folder reads its `.jsonl` files.** The README and `read_corpus` promised a folder of them, yet a folder holding only JSONL came back as an empty corpus.
+- **`web-search-helper build` without the `[embed]` extra says what to install.** One line names `pip install 'web-search-helper[embed]'`, or `--model hash` for a dry run without weights, instead of a traceback.
+- **The quick start runs in an empty folder.** It writes a sample corpus of five passages with its three question files (inside, outside, suggested). The `build/en.php` it never built is gone. A `URL` variable replaces example.org.
+- **`web-search-helper-api` and `web-search-helper-mcp` without their extra print one line.** A missing extra ended in a traceback that buried the install command. Each command, `--help` included, now prints that command (`pip install 'web-search-helper[api]'`, `[mcp]` for the second) on one line and exits 1. A library import of the module raises `ImportError` as before.
+
 ## [0.5.0] - 2026-12-07
 
 ### Added
