@@ -45,7 +45,7 @@ def test_a_refused_suggestion_becomes_answered(lang_index, embedder):
 
 def test_word_for_word_needs_no_vector(lang_index, embedder):
     idx, _ = _with_suggestion(lang_index, embedder)
-    assert search(idx, VAGUE[idx.lang].upper() + " !!", None)["sure"]
+    assert search(idx, VAGUE[idx.lang].upper() + " !!", words_only=True)["sure"]
 
 
 def test_other_questions_keep_the_usual_rule(lang_index, embedder):
@@ -80,6 +80,6 @@ def test_php_answers_suggestions_like_python(php, lang_index, embedder, tmp_path
     )
     for c, r in zip(cases, json.loads(out.stdout)):
         qv = None if c["v"] is None else np.asarray(c["v"], dtype=np.float32)
-        ref = search(idx, c["q"], qv)
+        ref = search(idx, c["q"], qv, words_only=qv is None)
         assert r["sure"] == ref["sure"], c
         assert [h["text"] for h in r.get("hits", [])] == [h["text"] for h in ref.get("hits", [])], c

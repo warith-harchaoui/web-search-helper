@@ -20,7 +20,7 @@ def test_file_is_a_php_script_that_refuses(index):
 
 
 def test_lexical_answer_is_an_excerpt(index):
-    r = search(index, "Quelle est la parabole de l'éléphant ?")
+    r = search(index, "Quelle est la parabole de l'éléphant ?", words_only=True)
     assert r["sure"]
     top = r["hits"][0]
     assert "parabole" in top["text"]

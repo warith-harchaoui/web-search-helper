@@ -101,7 +101,7 @@ def test_same_answers(php_results, lang_index):
     cases, got = php_results
     for c, r in zip(cases, got["results"]):
         qv = None if c["v"] is None else _norm(c["v"]).astype(np.float32)
-        ref = search(index, c["q"], qv)
+        ref = search(index, c["q"], qv, words_only=qv is None)
         assert r["sure"] == ref["sure"], c["q"]
         assert r["terms"] == ref["terms"], c["q"]
         assert r.get("refused") == ref.get("refused"), c["q"]

@@ -5,6 +5,7 @@
 ### Changed
 
 - **The MCP (Model Context Protocol) surface runs on FastMCP.** Installing the `[mcp]` extra now pulls `fastmcp` in place of `fastapi-mcp` and its `mcp<2` cap, which clashed with every package needing version 2 of the `mcp` library. Python 3.11 and later get fastmcp 4, built on `mcp` 2.x, while Python 3.10 gets fastmcp 3, which stays on `mcp` 1.x. Every HTTP route is published as a tool at the same `/mcp` path, as before.
+- **`search` encodes the question itself.** The README calls `wsh.search(idx, q)` with no vector, which silently ran the words-only engine. Each caller rebuilt the embedder from `idx.meta["model"]` to get the meaning half. Without `qv`, `search` now encodes the question with the model the index records, built once and kept. `words_only=True` opts out. When that model needs the `[embed]` extra and the extra is missing, the search runs on words and logs one warning with the command `pip install 'web-search-helper[embed]'`. `POST /query` keeps the protocol of `search.php`, where a request with no vector searches by words. The calls written for the old signature still work. A test runs the Python block of the README and of LISEZMOI: it fails on the old code.
 
 ### Fixed
 

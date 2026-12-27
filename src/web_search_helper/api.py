@@ -165,14 +165,17 @@ def create_app() -> FastAPI:
             if not n:
                 raise HTTPException(400, "v")
             qv = (qv / n).astype(np.float32)
-        return run_search(idx, body.q, qv, judge=judge_config())
+        # search.php's protocol: no vector means words only, never a model loaded here.
+        return run_search(idx, body.q, qv, judge=judge_config(), words_only=qv is None)
 
     @app.post("/search", operation_id="search")
     def search(body: SearchRequest) -> dict:
         """Ask a question in plain text; the server embeds it."""
         idx = get_index(body.lang)
         qv = None if body.words_only else embedder_for(idx).encode([body.question])[0]
-        return run_search(idx, body.question, qv, explain=body.explain, judge=judge_config())
+        return run_search(
+            idx, body.question, qv, explain=body.explain, judge=judge_config(), words_only=body.words_only
+        )
 
     @app.post("/calibrate", operation_id="calibrate")
     def calibrate(body: CalibrateRequest) -> dict:

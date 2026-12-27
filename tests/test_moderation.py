@@ -186,13 +186,16 @@ CASES = [
 def test_python_judge(tiny, judge_url):
     conf = {"url": judge_url, "model": "juge", "key": "k", "timeout": 5, "fail": "open"}
     for q, why in CASES:
-        assert search(tiny, q, judge=conf).get("refused") == why, q
+        assert search(tiny, q, judge=conf, words_only=True).get("refused") == why, q
     assert _Judge.calls[-1]["auth"] == "Bearer k" and _Judge.calls[-1]["model"] == "juge"
     # The screen answers first: the judge never saw the screened question.
     assert not any("sale juif" in c["q"] for c in _Judge.calls)
     # A judge that does not answer: open lets through, closed refuses.
-    assert "refused" not in search(tiny, "l'éléphant SILENCE", judge=conf)
-    assert search(tiny, "l'éléphant SILENCE", judge={**conf, "fail": "closed"})["refused"] == "judge"
+    assert "refused" not in search(tiny, "l'éléphant SILENCE", judge=conf, words_only=True)
+    assert (
+        search(tiny, "l'éléphant SILENCE", judge={**conf, "fail": "closed"}, words_only=True)["refused"]
+        == "judge"
+    )
 
 
 RUNNER = r"""<?php

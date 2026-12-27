@@ -191,7 +191,9 @@ def search(index, question, words_only, explain):
     if not words_only:
         m = idx.meta["model"]
         qv = _embedder(m["python"], m["browser"]).encode([question])[0]
-    click.echo(json.dumps(run(idx, question, qv, explain), ensure_ascii=False, indent=2))
+    click.echo(
+        json.dumps(run(idx, question, qv, explain, words_only=words_only), ensure_ascii=False, indent=2)
+    )
 
 
 @main.command()

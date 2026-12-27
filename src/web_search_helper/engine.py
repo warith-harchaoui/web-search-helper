@@ -24,15 +24,56 @@ Three signals, two engines, one verdict:
 
 from __future__ import annotations
 
+import logging
 import math
 import re
 import unicodedata
+from functools import lru_cache
 
 import numpy as np
 
 from .index import Index
 from .moderation import refused as _refused
 from .text import fold, tokenize
+
+
+logger = logging.getLogger(__name__)
+
+#: Models already reported missing, so the fallback is said once, not per question.
+_WARNED: set[str] = set()
+
+
+@lru_cache(maxsize=4)
+def _index_embedder(name: str, browser: str):
+    """The embedder an index records, built once per model."""
+    from .embed import make_embedder
+
+    return make_embedder(name, browser)
+
+
+def _question_vector(idx: Index, q: str) -> np.ndarray | None:
+    """``q`` encoded by the model the index names, or ``None`` to search by words.
+
+    ``None`` when the index records no model, or when its model needs the
+    ``[embed]`` extra and the extra is missing: the search then runs on words
+    only, and says so once per model.
+    """
+    model = idx.meta.get("model") or {}
+    name = model.get("python")
+    if not name:
+        return None
+    try:
+        embedder = _index_embedder(name, model.get("browser"))
+    except ImportError:
+        if name not in _WARNED:
+            _WARNED.add(name)
+            logger.warning(
+                "the index's model %r needs the [embed] extra, missing here: the search "
+                "fell back to words only. Run: pip install 'web-search-helper[embed]'",
+                name,
+            )
+        return None
+    return embedder.encode([q])[0]
 
 
 def max_typos(w: str) -> int:
@@ -323,9 +364,22 @@ def excerpt(i: int, qv: np.ndarray | None, terms: list[str], idx: Index) -> dict
 
 
 def search(
-    idx: Index, q: str, qv: np.ndarray | None = None, explain: bool = False, judge: dict | None = None
+    idx: Index,
+    q: str,
+    qv: np.ndarray | None = None,
+    explain: bool = False,
+    judge: dict | None = None,
+    *,
+    words_only: bool = False,
 ) -> dict:
     """What ``search.php`` answers to ``q`` (and the question vector ``qv``).
+
+    Without ``qv``, the question is encoded by the model the index records
+    (``idx.meta["model"]``), built once and kept. ``words_only=True`` skips
+    that and searches by words alone, as the page's first call and
+    ``search.php`` with no vector do. When the model needs the ``[embed]``
+    extra and it is missing, the search falls back to words and logs one
+    warning with the command to install it.
 
     An unacceptable question gets ``{"sure": False, "refused": why, "terms": []}``
     before any search: ``"moderation"`` when the index's screen catches it,
@@ -336,6 +390,10 @@ def search(
     why = _refused(q, idx.meta.get("moderation"), judge)
     if why:
         return {"sure": False, "refused": why, "terms": []}
+    if words_only:
+        qv = None
+    elif qv is None:
+        qv = _question_vector(idx, q)
     kw = lexical(q, idx)
     sem = semantic(qv, idx) if qv is not None else None
     sug = suggested(q, qv, idx)
