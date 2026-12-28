@@ -231,6 +231,11 @@ URL=https://your-site.example/search/   # where you uploaded site/
 web-search-helper check-online "$URL" --lang fr
 ```
 
+`search`, `calibrate`, `suggest`, `bench` and `check-online` print one JSON
+envelope with three keys, `ok`, `data` and `error`. `data` holds the answer or
+the report. A failure sets `ok` to false and names the exception in `error`,
+with one line on stderr and a non-zero exit code.
+
 JSONL records: `{"text": "...", "doc": "Book title", "section": "Chapter 2", "url": "page.html#x", "meta": {...}}`.
 `meta` is passed through to the browser untouched. One key is read by `composeAnswer`: `"aside": true` marks a supporting passage (a figure's alt text, a note), which never opens an answer while a prose sentence can.
 

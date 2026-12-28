@@ -80,9 +80,13 @@ une question à laquelle il répond est refusée :
 ```bash
 web-search-helper search build/fr.php "Quand faut-il traiter contre le varroa ?" --explain
 # {
-#   "sure": false,
-#   "terms": ["varroa"],
-#   "explain": {"best": 0.0732, "conj": false, "df1": 0, "typed": 7, "top": 0.5340, "sectop": 0.5340}
+#   "ok": true,
+#   "data": {
+#     "sure": false,
+#     "terms": ["varroa"],
+#     "explain": {"best": 0.0732, "conj": false, "df1": 0, "typed": 7, "top": 0.5340, "sectop": 0.5340}
+#   },
+#   "error": null
 # }
 ```
 
@@ -96,16 +100,20 @@ de dire faux.
 ```bash
 web-search-helper calibrate build/fr.php --inside dedans.txt --outside dehors.txt --write
 # {
-#   "thresholds_before": {"sem_min": 0.55, "sec_min": 0.561, "lex_min": 5.0, "df_min": 9},
-#   "routes": {
-#     "df_min": {"value": 9, "margin": null},
-#     "lex_min": {"value": 5.0, "margin": null},
-#     "sem_min": {"value": 0.383, "margin": 0.0849},
-#     "sec_min": {"value": 0.383, "margin": 0.0849}
+#   "ok": true,
+#   "data": {
+#     "thresholds_before": {"sem_min": 0.55, "sec_min": 0.561, "lex_min": 5.0, "df_min": 9},
+#     "routes": {
+#       "df_min": {"value": 9, "margin": null},
+#       "lex_min": {"value": 5.0, "margin": null},
+#       "sem_min": {"value": 0.383, "margin": 0.0849},
+#       "sec_min": {"value": 0.383, "margin": 0.0849}
+#     },
+#     "thresholds": {"sem_min": 0.383, "sec_min": 0.383, "lex_min": 5.0, "df_min": 9},
+#     "wrong": [],
+#     "n": {"inside": 4, "outside": 4}
 #   },
-#   "thresholds": {"sem_min": 0.383, "sec_min": 0.383, "lex_min": 5.0, "df_min": 9},
-#   "wrong": [],
-#   "n": {"inside": 4, "outside": 4}
+#   "error": null
 # }
 # thresholds written to build/fr.php
 ```
@@ -123,22 +131,26 @@ demande quelques dizaines.
 ```bash
 web-search-helper search build/fr.php "Quand faut-il traiter contre le varroa ?"
 # {
-#   "sure": true,
-#   "terms": ["varroa"],
-#   "hits": [
-#     {
-#       "doc": "Carnet d'apiculture",
-#       "section": "Varroa",
-#       "url": "",
-#       "meta": {},
-#       "text": "Le varroa se nourrit des corps gras des abeilles et propage des virus. Comptez les acariens tombés sur un lange graissé pendant trois jours ; plus de dix par jour en fin d'été appellent un traitement, de préférence à l'acide oxalique quand la colonie n'a pas de couvain.",
-#       "o": [270],
-#       "cos": [0.5340],
-#       "before": false,
-#       "after": false
-#     },
-#     ... trois autres résultats : Essaimage, Visite de printemps, Hiver
-#   ]
+#   "ok": true,
+#   "data": {
+#     "sure": true,
+#     "terms": ["varroa"],
+#     "hits": [
+#       {
+#         "doc": "Carnet d'apiculture",
+#         "section": "Varroa",
+#         "url": "",
+#         "meta": {},
+#         "text": "Le varroa se nourrit des corps gras des abeilles et propage des virus. Comptez les acariens tombés sur un lange graissé pendant trois jours ; plus de dix par jour en fin d'été appellent un traitement, de préférence à l'acide oxalique quand la colonie n'a pas de couvain.",
+#         "o": [270],
+#         "cos": [0.5340],
+#         "before": false,
+#         "after": false
+#       },
+#       ... trois autres résultats : Essaimage, Visite de printemps, Hiver
+#     ]
+#   },
+#   "error": null
 # }
 ```
 
@@ -159,9 +171,13 @@ non premier : les trois premiers cosinus tiennent en deux centièmes.
 ```bash
 web-search-helper search build/fr.php "Comment faire du pain au levain ?" --explain
 # {
-#   "sure": false,
-#   "terms": [],
-#   "explain": {"best": 0.0, "conj": false, "df1": 0, "typed": 7, "top": 0.2986, "sectop": 0.2986}
+#   "ok": true,
+#   "data": {
+#     "sure": false,
+#     "terms": [],
+#     "explain": {"best": 0.0, "conj": false, "df1": 0, "typed": 7, "top": 0.2986, "sectop": 0.2986}
+#   },
+#   "error": null
 # }
 ```
 
@@ -177,8 +193,12 @@ modèle soit chargé dans le navigateur ; puis sur les mots avec le sens.
 ```bash
 web-search-helper search build/fr.php "varroa oxalique" --words-only
 # {
-#   "sure": false,
-#   "terms": ["varroa", "oxalique"]
+#   "ok": true,
+#   "data": {
+#     "sure": false,
+#     "terms": ["varroa", "oxalique"]
+#   },
+#   "error": null
 # }
 ```
 
@@ -203,13 +223,17 @@ web-search-helper install site/ build/fr.php build/en.php --demo
 
 web-search-helper bench build/en.php --runs 5 --question "varroa"
 # {
-#   "load_ms": 7.21,
-#   "search_ms_median": 0.47,
-#   "search_ms_max": 2.64,
-#   "vectors": 4,
-#   "memory_mb": 0.84,
-#   "php": "8.5.9",
-#   "slowing_extensions": ["pcov"]
+#   "ok": true,
+#   "data": {
+#     "load_ms": 7.21,
+#     "search_ms_median": 0.47,
+#     "search_ms_max": 2.64,
+#     "vectors": 4,
+#     "memory_mb": 0.84,
+#     "php": "8.5.9",
+#     "slowing_extensions": ["pcov"]
+#   },
+#   "error": null
 # }
 # warning: pcov loaded; it slows PHP loops several times over and is rarely on a production server. Measure there too (check-online reports the endpoint's time).
 ```

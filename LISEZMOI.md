@@ -245,6 +245,11 @@ URL=https://votre-site.example/recherche/   # l'adresse où vous avez envoyé si
 web-search-helper check-online "$URL" --lang fr
 ```
 
+`search`, `calibrate`, `suggest`, `bench` et `check-online` écrivent une
+enveloppe JSON à trois clés, `ok`, `data` et `error`. `data` porte la réponse ou
+le rapport. Une panne met `ok` à faux et nomme l'exception dans `error`, avec
+une ligne sur stderr et un code de sortie non nul.
+
 Enregistrements JSONL : `{"text": "...", "doc": "Titre du livre", "section": "Chapitre 2", "url": "page.html#x", "meta": {...}}`.
 `meta` est transmis tel quel au navigateur. `composeAnswer` en lit une seule clé : `"aside": true` marque un passage d'appoint (le texte alternatif d'une figure, une note), qui n'ouvre jamais une réponse tant qu'une phrase de texte courant le peut.
 

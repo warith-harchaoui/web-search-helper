@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- **The JSON commands print one envelope, `{"ok", "data", "error"}`.** `search`, `calibrate`, `suggest`, `bench` and `check-online` move their answer or report under `data`. A failure sets `ok` to false and puts the exception type and its message in `error`. Read `.data.sure` where a script read `.sure`.
+
 ### Changed
 
 - **The MCP (Model Context Protocol) surface runs on FastMCP.** Installing the `[mcp]` extra now pulls `fastmcp` in place of `fastapi-mcp` and its `mcp<2` cap, which clashed with every package needing version 2 of the `mcp` library. Python 3.11 and later get fastmcp 4, built on `mcp` 2.x, while Python 3.10 gets fastmcp 3, which stays on `mcp` 1.x. Every HTTP route is published as a tool at the same `/mcp` path, as before.

@@ -79,9 +79,13 @@ question it answers is refused:
 ```bash
 web-search-helper search build/en.php "When should I treat against varroa?" --explain
 # {
-#   "sure": false,
-#   "terms": ["varroa"],
-#   "explain": {"best": 0.0734, "conj": false, "df1": 0, "typed": 6, "top": 0.4057, "sectop": 0.4057}
+#   "ok": true,
+#   "data": {
+#     "sure": false,
+#     "terms": ["varroa"],
+#     "explain": {"best": 0.0734, "conj": false, "df1": 0, "typed": 6, "top": 0.4057, "sectop": 0.4057}
+#   },
+#   "error": null
 # }
 ```
 
@@ -94,16 +98,20 @@ uncalibrated index says nothing rather than something wrong.
 ```bash
 web-search-helper calibrate build/en.php --inside inside-en.txt --outside outside-en.txt --write
 # {
-#   "thresholds_before": {"sem_min": 0.55, "sec_min": 0.561, "lex_min": 5.0, "df_min": 9},
-#   "routes": {
-#     "df_min": {"value": 9, "margin": null},
-#     "lex_min": {"value": 5.0, "margin": null},
-#     "sem_min": {"value": 0.31, "margin": 0.0954},
-#     "sec_min": {"value": 0.31, "margin": 0.0954}
+#   "ok": true,
+#   "data": {
+#     "thresholds_before": {"sem_min": 0.55, "sec_min": 0.561, "lex_min": 5.0, "df_min": 9},
+#     "routes": {
+#       "df_min": {"value": 9, "margin": null},
+#       "lex_min": {"value": 5.0, "margin": null},
+#       "sem_min": {"value": 0.31, "margin": 0.0954},
+#       "sec_min": {"value": 0.31, "margin": 0.0954}
+#     },
+#     "thresholds": {"sem_min": 0.31, "sec_min": 0.31, "lex_min": 5.0, "df_min": 9},
+#     "wrong": [],
+#     "n": {"inside": 4, "outside": 4}
 #   },
-#   "thresholds": {"sem_min": 0.31, "sec_min": 0.31, "lex_min": 5.0, "df_min": 9},
-#   "wrong": [],
-#   "n": {"inside": 4, "outside": 4}
+#   "error": null
 # }
 # thresholds written to build/en.php
 ```
@@ -120,22 +128,26 @@ are enough for a demonstration; a real corpus wants a few dozen.
 ```bash
 web-search-helper search build/en.php "When should I treat against varroa?"
 # {
-#   "sure": true,
-#   "terms": ["varroa"],
-#   "hits": [
-#     {
-#       "doc": "Beekeeping notes",
-#       "section": "Varroa",
-#       "url": "",
-#       "meta": {},
-#       "text": "The varroa mite feeds on the bees' fat bodies and spreads viruses. Count the mites that fall on a sticky board over three days; more than ten a day in late summer calls for a treatment, ideally with oxalic acid when the colony has no brood.",
-#       "o": [240],
-#       "cos": [0.4057],
-#       "before": false,
-#       "after": false
-#     },
-#     ... three more hits: Swarming, Spring inspection, Winter
-#   ]
+#   "ok": true,
+#   "data": {
+#     "sure": true,
+#     "terms": ["varroa"],
+#     "hits": [
+#       {
+#         "doc": "Beekeeping notes",
+#         "section": "Varroa",
+#         "url": "",
+#         "meta": {},
+#         "text": "The varroa mite feeds on the bees' fat bodies and spreads viruses. Count the mites that fall on a sticky board over three days; more than ten a day in late summer calls for a treatment, ideally with oxalic acid when the colony has no brood.",
+#         "o": [240],
+#         "cos": [0.4057],
+#         "before": false,
+#         "after": false
+#       },
+#       ... three more hits: Swarming, Spring inspection, Winter
+#     ]
+#   },
+#   "error": null
 # }
 ```
 
@@ -156,9 +168,13 @@ Swarming first.
 ```bash
 web-search-helper search build/en.php "How do I bake sourdough bread?" --explain
 # {
-#   "sure": false,
-#   "terms": [],
-#   "explain": {"best": 0.0, "conj": false, "df1": 0, "typed": 6, "top": 0.2149, "sectop": 0.2149}
+#   "ok": true,
+#   "data": {
+#     "sure": false,
+#     "terms": [],
+#     "explain": {"best": 0.0, "conj": false, "df1": 0, "typed": 6, "top": 0.2149, "sectop": 0.2149}
+#   },
+#   "error": null
 # }
 ```
 
@@ -174,8 +190,12 @@ in the browser, then words and meaning.
 ```bash
 web-search-helper search build/en.php "varroa oxalic" --words-only
 # {
-#   "sure": false,
-#   "terms": ["varroa", "oxalic"]
+#   "ok": true,
+#   "data": {
+#     "sure": false,
+#     "terms": ["varroa", "oxalic"]
+#   },
+#   "error": null
 # }
 ```
 
@@ -200,13 +220,17 @@ web-search-helper install site/ build/fr.php build/en.php --demo
 
 web-search-helper bench build/en.php --runs 5 --question "varroa"
 # {
-#   "load_ms": 7.21,
-#   "search_ms_median": 0.47,
-#   "search_ms_max": 2.64,
-#   "vectors": 4,
-#   "memory_mb": 0.84,
-#   "php": "8.5.9",
-#   "slowing_extensions": ["pcov"]
+#   "ok": true,
+#   "data": {
+#     "load_ms": 7.21,
+#     "search_ms_median": 0.47,
+#     "search_ms_max": 2.64,
+#     "vectors": 4,
+#     "memory_mb": 0.84,
+#     "php": "8.5.9",
+#     "slowing_extensions": ["pcov"]
+#   },
+#   "error": null
 # }
 # warning: pcov loaded; it slows PHP loops several times over and is rarely on a production server. Measure there too (check-online reports the endpoint's time).
 ```

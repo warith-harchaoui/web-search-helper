@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import json
 import logging
 import sys
 from pathlib import Path
 
 import click
 
-from . import __version__
+from . import __version__, envelope
 
 logger = logging.getLogger(__name__)
 
@@ -32,40 +31,24 @@ def _lines(path: str) -> list[str]:
     ]
 
 
-#: Failures that come from outside the code: one line on stderr, exit 1.
-_ANTICIPATED = (OSError, ValueError, ImportError, RuntimeError)
-
-
-class _Group(click.Group):
+class _Group(envelope.Group):
     """The command group, whose console never refuses a character.
 
     Redirected on Windows (``--help > help.txt``, a CI log), stdout takes the
     legacy code page, cp1252, which has neither ⭐️ nor →: the last line of the
     help killed the command. ``errors="replace"`` prints ``?`` for those and
     leaves every other character as it is. ``main`` is the group itself, so the
-    reconfiguration lives in the group's own entry.
+    reconfiguration lives in the group's own entry. Its JSON and its errors
+    keep the contract of :mod:`web_search_helper.envelope`.
     """
+
+    json_by_default = frozenset({"search", "calibrate", "suggest", "bench", "check-online"})
 
     def main(self, *args, **kwargs):
         for stream in (sys.stdout, sys.stderr):
             if hasattr(stream, "reconfigure"):
                 stream.reconfigure(errors="replace")
         return super().main(*args, **kwargs)
-
-    def invoke(self, ctx):
-        # A file, the network, a missing extra or the input failed: the reader
-        # gets one line, not the traceback. Any other exception is a bug here
-        # and goes through whole. click's own Exit and Abort are RuntimeErrors.
-        try:
-            return super().invoke(ctx)
-        except (click.exceptions.Exit, click.Abort, click.ClickException):
-            raise
-        except KeyboardInterrupt:
-            click.echo("interrupted", err=True)
-            raise click.exceptions.Exit(130) from None
-        except _ANTICIPATED as exc:
-            logger.debug("command failed", exc_info=True)
-            raise click.ClickException(f"{type(exc).__name__}: {exc}") from exc
 
 
 @click.group(
@@ -168,7 +151,7 @@ def calibrate(index, inside, outside, write):
     idx = load(index)
     model = idx.meta["model"]
     rep = run(idx, _lines(inside), _lines(outside), _embedder(model["python"], model["browser"]))
-    click.echo(json.dumps(rep, ensure_ascii=False, indent=2))
+    envelope.emit(rep)
     if write:
         idx.meta["thresholds"] = rep["thresholds"]
         save(idx, index)
@@ -191,7 +174,7 @@ def suggest(index, questions, sug_min, write):
     idx = load(index)
     model = idx.meta["model"]
     rep = run(idx, _lines(questions), _embedder(model["python"], model["browser"]), sug_min)
-    click.echo(json.dumps(rep, ensure_ascii=False, indent=2))
+    envelope.emit(rep)
     if write:
         save(idx, index)
         click.echo(f"{len(idx.meta['suggested'])} suggestions written to {index}", err=True)
@@ -212,9 +195,7 @@ def search(index, question, words_only, explain):
     if not words_only:
         m = idx.meta["model"]
         qv = _embedder(m["python"], m["browser"]).encode([question])[0]
-    click.echo(
-        json.dumps(run(idx, question, qv, explain, words_only=words_only), ensure_ascii=False, indent=2)
-    )
+    envelope.emit(run(idx, question, qv, explain, words_only=words_only))
 
 
 @main.command()
@@ -259,7 +240,7 @@ def bench(index, runs, question, budget_ms):
     from .site import bench as run
 
     r = run(index, runs, question)
-    click.echo(json.dumps(r, indent=2))
+    envelope.emit(r)
     if r.get("slowing_extensions"):
         logger.warning(
             f"warning: {', '.join(r['slowing_extensions'])} loaded; it slows PHP loops several "
@@ -284,7 +265,7 @@ def check_online(base_url, langs, question, data_dir):
     from .site import check_online as run
 
     r = run(base_url, list(langs), question, data_dir)
-    click.echo(json.dumps(r, ensure_ascii=False, indent=2))
+    envelope.emit(r)
     sys.exit(0 if r["ok"] else 1)
 
 
