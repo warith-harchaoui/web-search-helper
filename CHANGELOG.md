@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- **`build` prints its advice on stderr.** The ann-router notice followed the summary line on stdout. `build … | tail -1` read the advice in place of the index written. stdout now carries the summary line alone.
 - **A corpus folder reads its `.jsonl` files.** The README and `read_corpus` promised a folder of them, yet a folder holding only JSONL came back as an empty corpus.
 - **`web-search-helper build` without the `[embed]` extra says what to install.** One line names `pip install 'web-search-helper[embed]'`, or `--model hash` for a dry run without weights, instead of a traceback.
 - **The quick start runs in an empty folder.** It writes a sample corpus of five passages with its three question files (inside, outside, suggested). The `build/en.php` it never built is gone. A `URL` variable replaces example.org.

@@ -118,7 +118,9 @@ def build(corpus, out, lang, model, browser_model, stopwords, target_words, per_
         )
         click.echo(
             f"ann-router at a 100 ms budget: {c.backend}. The PHP engine scans exhaustively; "
-            f"`web-search-helper bench {out}` measures whether that fits."
+            f"`web-search-helper bench {out}` measures whether that fits.",
+            # Advice, not the result: stdout keeps the summary line alone.
+            err=True,
         )
     except ImportError:
         pass
