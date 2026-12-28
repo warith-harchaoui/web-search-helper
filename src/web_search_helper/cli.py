@@ -32,6 +32,10 @@ def _lines(path: str) -> list[str]:
     ]
 
 
+#: Failures that come from outside the code: one line on stderr, exit 1.
+_ANTICIPATED = (OSError, ValueError, ImportError, RuntimeError)
+
+
 class _Group(click.Group):
     """The command group, whose console never refuses a character.
 
@@ -47,6 +51,21 @@ class _Group(click.Group):
             if hasattr(stream, "reconfigure"):
                 stream.reconfigure(errors="replace")
         return super().main(*args, **kwargs)
+
+    def invoke(self, ctx):
+        # A file, the network, a missing extra or the input failed: the reader
+        # gets one line, not the traceback. Any other exception is a bug here
+        # and goes through whole. click's own Exit and Abort are RuntimeErrors.
+        try:
+            return super().invoke(ctx)
+        except (click.exceptions.Exit, click.Abort, click.ClickException):
+            raise
+        except KeyboardInterrupt:
+            click.echo("interrupted", err=True)
+            raise click.exceptions.Exit(130) from None
+        except _ANTICIPATED as exc:
+            logger.debug("command failed", exc_info=True)
+            raise click.ClickException(f"{type(exc).__name__}: {exc}") from exc
 
 
 @click.group(

@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- **A failure from outside the code reads as one line.** A malformed corpus made `build` print the internals of `json.decoder` and exit 0. A bad file, an unreachable host or a missing extra now ends on a single line on stderr that names the exception type and its message, with exit code 1. Ctrl-C exits 130. Any other exception is a bug of this package and keeps its traceback, so that the bug gets reported.
 - **`build` prints its advice on stderr.** The ann-router notice followed the summary line on stdout. `build … | tail -1` read the advice in place of the index written. stdout now carries the summary line alone.
 - **A corpus folder reads its `.jsonl` files.** The README and `read_corpus` promised a folder of them, yet a folder holding only JSONL came back as an empty corpus.
 - **`web-search-helper build` without the `[embed]` extra says what to install.** One line names `pip install 'web-search-helper[embed]'`, or `--model hash` for a dry run without weights, instead of a traceback.
