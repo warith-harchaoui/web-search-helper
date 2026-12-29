@@ -7,8 +7,9 @@ import sys
 from pathlib import Path
 
 import click
+from os_helper import envelope
 
-from . import __version__, envelope
+from . import __version__
 
 logger = logging.getLogger(__name__)
 

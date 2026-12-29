@@ -2,7 +2,7 @@
 Every JSON the CLI prints is one envelope, ``{ok, data, error}``.
 
 The suite settled the contract on 2026-12-28 (see
-:mod:`web_search_helper.envelope`). ``search``, ``calibrate``, ``suggest``,
+:mod:`os_helper.envelope`). ``search``, ``calibrate``, ``suggest``,
 ``bench`` and ``check-online`` print JSON with no option, so each prints the
 envelope with no option. A failure there sets ``ok`` to false, so a program
 never reads a crash as an empty answer.

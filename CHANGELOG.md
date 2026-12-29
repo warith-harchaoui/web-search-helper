@@ -2,12 +2,16 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-29
+
 ### Changed (breaking)
 
 - **The JSON commands print one envelope, `{"ok", "data", "error"}`.** `search`, `calibrate`, `suggest`, `bench` and `check-online` move their answer or report under `data`. A failure sets `ok` to false and puts the exception type and its message in `error`. Read `.data.sure` where a script read `.sure`.
 
 ### Changed
 
+- **Dependencies keep a floor only.** No requirement has an upper bound any more (`os-helper>=4.3.0` instead of `os-helper>=4.3.0,<5`). A cap published on PyPI stays frozen there, so each major of a sibling forced a release of this package before the two would install together.
+- **The JSON envelope comes from os-helper.** The command line builds on `os_helper.envelope` from os-helper 4.4.0, which replaces this package's own copy. What it prints stays the same.
 - **The MCP (Model Context Protocol) surface runs on FastMCP.** Installing the `[mcp]` extra now pulls `fastmcp` in place of `fastapi-mcp` and its `mcp<2` cap, which clashed with every package needing version 2 of the `mcp` library. Python 3.11 and later get fastmcp 4, built on `mcp` 2.x, while Python 3.10 gets fastmcp 3, which stays on `mcp` 1.x. Every HTTP route is published as a tool at the same `/mcp` path, as before.
 - **`search` encodes the question itself.** The README calls `wsh.search(idx, q)` with no vector, which silently ran the words-only engine. Each caller rebuilt the embedder from `idx.meta["model"]` to get the meaning half. Without `qv`, `search` now encodes the question with the model the index records, built once and kept. `words_only=True` opts out. When that model needs the `[embed]` extra and the extra is missing, the search runs on words and logs one warning with the command `pip install 'web-search-helper[embed]'`. `POST /query` keeps the protocol of `search.php`, where a request with no vector searches by words. The calls written for the old signature still work. A test runs the Python block of the README and of LISEZMOI: it fails on the old code.
 
