@@ -9,3 +9,6 @@ dist/
 # Built indexes hold the corpus: never commit one by accident.
 *.wsh.php
 search-data/
+
+# unllm review sessions (local working state)
+.unllm/
