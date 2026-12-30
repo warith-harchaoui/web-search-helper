@@ -26,9 +26,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import time
 from pathlib import Path
+
+import os_helper as osh
 
 PAGE = """<!doctype html><meta charset="utf-8"><title>eval</title>
 <script type="module">
@@ -103,11 +104,7 @@ def main() -> None:
         "require __DIR__ . '/search.php';\n",
         encoding="utf-8",
     )
-    srv = subprocess.Popen(
-        ["php", "-n", "-S", f"127.0.0.1:{args.port}", "-t", str(args.site)],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
+    srv = osh.start_process(["php", "-n", "-S", f"127.0.0.1:{args.port}", "-t", str(args.site)])
     time.sleep(1)
     results = {"usage": plan["usage"], "date": time.strftime("%Y-%m-%d"), "models": {}}
     try:
@@ -180,7 +177,7 @@ def main() -> None:
                 args.out.write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
             ctx.close()
     finally:
-        srv.terminate()
+        osh.stop_process(srv)
         (args.site / "eval-writer.html").unlink(missing_ok=True)
         (args.site / "eval-search.php").unlink(missing_ok=True)
     args.out.write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")

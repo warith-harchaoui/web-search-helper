@@ -84,6 +84,17 @@ def test_bad_requests(site):
     assert _post(site + "search.php", {"lang": "fr", "q": "agent", "v": [1, 2]})[0] == 400
 
 
+def test_check_online_reads_error_statuses_as_answers(site):
+    """A 405 or a 404 comes back as a status to judge, never as an exception."""
+    from web_search_helper.site import check_online
+
+    report = check_online(site, ["fr"], question="la parabole de l'éléphant")
+    assert report["endpoint"]["fr"]["status"] == 200
+    assert '"sure"' in report["endpoint"]["fr"]["body"]
+    assert report["get_refused"] is True
+    assert not any(leak["url"].endswith("fr.php") for leak in report["leaks"])
+
+
 def test_cli_dry_run(tmp_path):
     corpus = tmp_path / "c.md"
     corpus.write_text("# Doc\n\n## Une partie\n\nUn éléphant dans la pièce. " * 3, encoding="utf-8")

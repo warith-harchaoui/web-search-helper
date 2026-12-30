@@ -19,14 +19,14 @@ classifiers = [
 ]
 # Core: building with the hash embedder (dry runs, tests) needs only numpy,
 # click and os-helper, the suite's foundation for logging and file management
-# (the floor follows the suite's current os-helper line; the functions called
-# here, file_exists, make_directory, copyfile, temporary_filename and the
-# logging calls, are older than it). The real model is the [embed] extra, because
-# sentence-transformers pulls torch.
+# (the floor is 5.0.0, which brought http_request, start_process and
+# stop_process, plus system's exit code; file_exists, make_directory, copyfile
+# and temporary_filename are older). The real model is the [embed] extra,
+# because sentence-transformers pulls torch.
 dependencies = [
     "click>=8.1",
     "numpy>=1.24",
-    "os-helper>=4.4.0",
+    "os-helper>=5.0.0",
 ]
 
 [project.optional-dependencies]

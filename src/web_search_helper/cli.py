@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import click
+import os_helper as osh
 from os_helper import envelope
 
 from . import __version__
@@ -37,18 +38,16 @@ class _Group(envelope.Group):
 
     Redirected on Windows (``--help > help.txt``, a CI log), stdout takes the
     legacy code page, cp1252, which has neither ⭐️ nor →: the last line of the
-    help killed the command. ``errors="replace"`` prints ``?`` for those and
-    leaves every other character as it is. ``main`` is the group itself, so the
-    reconfiguration lives in the group's own entry. Its JSON and its errors
-    keep the contract of :mod:`web_search_helper.envelope`.
+    help killed the command. os-helper's ``console_never_refuses_a_character``
+    prints ``?`` for those and leaves every other character as it is. ``main``
+    is the group itself, so the call lives in the group's own entry. Its JSON
+    and its errors keep the contract of :mod:`os_helper.envelope`.
     """
 
     json_by_default = frozenset({"search", "calibrate", "suggest", "bench", "check-online"})
 
     def main(self, *args, **kwargs):
-        for stream in (sys.stdout, sys.stderr):
-            if hasattr(stream, "reconfigure"):
-                stream.reconfigure(errors="replace")
+        osh.console_never_refuses_a_character()
         return super().main(*args, **kwargs)
 
 
@@ -228,7 +227,7 @@ def serve(site, port):
     try:
         proc.wait()
     except KeyboardInterrupt:
-        proc.terminate()
+        osh.stop_process(proc)
 
 
 @main.command()

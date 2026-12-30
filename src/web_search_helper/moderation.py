@@ -32,9 +32,10 @@ from __future__ import annotations
 import json
 import os
 import re
-import urllib.request
 from functools import cache
 from importlib import resources
+
+import os_helper as osh
 
 from .text import _is_word_char, fold
 
@@ -180,10 +181,10 @@ def judge(q: str, config: dict, prompt: dict | None = None) -> str | None:
     headers = {"Content-Type": "application/json"}
     if config.get("key"):
         headers["Authorization"] = f"Bearer {config['key']}"
-    req = urllib.request.Request(config["url"], json.dumps(body).encode(), headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=config.get("timeout", 8)) as r:
-            reply = json.loads(r.read())
+        # raise_for_status: an HTTP error status reads as no verdict, as before.
+        answer = osh.http_request(config["url"], json=body, headers=headers, timeout=config.get("timeout", 8))
+        reply = answer.raise_for_status().json()
         return parse_verdict(reply["choices"][0]["message"]["content"])
     except (OSError, ValueError, KeyError, IndexError, TypeError):
         return None

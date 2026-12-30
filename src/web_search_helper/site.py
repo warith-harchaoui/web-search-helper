@@ -17,8 +17,6 @@ import json
 import logging
 import subprocess
 import time
-import urllib.error
-import urllib.request
 from importlib import resources
 from pathlib import Path
 
@@ -86,23 +84,21 @@ def install(
 
 
 def serve(site: str | Path, port: int = 8765, php: str = "php") -> subprocess.Popen:
-    """``php -S`` on ``site``: the local twin of the hosting."""
-    return subprocess.Popen(
-        [php, "-S", f"127.0.0.1:{port}", "-t", str(site)],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
+    """``php -S`` on ``site``: the local twin of the hosting; ``osh.stop_process`` stops it."""
+    # No log file: the server's output goes to the null device.
+    return osh.start_process([php, "-S", f"127.0.0.1:{port}", "-t", str(site)])
 
 
 def _get(url: str, data: bytes | None = None, timeout: float = 20):
-    req = urllib.request.Request(
-        url, data=data, headers={"Content-Type": "application/json", "User-Agent": "web-search-helper-check"}
+    # An error status is an answer here, returned with its body; only a
+    # missing answer (refused connection, timeout) raises OSError.
+    r = osh.http_request(
+        url,
+        data=data,
+        headers={"Content-Type": "application/json", "User-Agent": "web-search-helper-check"},
+        timeout=timeout,
     )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, r.read()
-    except urllib.error.HTTPError as e:
-        return e.code, e.read()
+    return r.status, r.body
 
 
 def check_online(
@@ -173,7 +169,7 @@ def bench(index: str | Path, runs: int = 5, question: str = "test question", php
     # os-helper owns the temporary file: named, then removed whatever happens.
     with osh.temporary_filename(suffix=".php", mode="w") as script:
         Path(script).write_text(BENCH, encoding="utf-8")
-        out = subprocess.run(
+        out = osh.system(
             [
                 php,
                 "-d",
@@ -183,9 +179,6 @@ def bench(index: str | Path, runs: int = 5, question: str = "test question", php
                 str(index),
                 str(runs),
                 question,
-            ],
-            capture_output=True,
-            text=True,
-            check=True,
+            ]
         )
-    return json.loads(out.stdout)
+    return json.loads(out["out"])
