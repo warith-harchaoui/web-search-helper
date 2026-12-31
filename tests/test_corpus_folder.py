@@ -32,3 +32,25 @@ def test_build_without_the_embed_extra_says_what_to_install(tmp_path: Path, monk
     assert result.exit_code == 1
     assert "[embed]" in result.output and "--model hash" in result.output
     assert "Traceback" not in result.output
+
+
+def test_a_folder_reads_in_path_order_hidden_files_included(tmp_path: Path) -> None:
+    """Passages come in path order, part by part: ``a/b.md`` before ``a-b.md``.
+
+    Sorting the paths as strings puts ``a-b.md`` first ("-" sorts before "/").
+    Dot files and dot folders are read, as ``Path.rglob`` always read them.
+    """
+    files = {
+        "z.jsonl": '{"text": "zeta", "doc": "Z"}\n',
+        "a-b.md": "alpha dash\n",
+        "a/b.md": "alpha slash\n",
+        "a/c.markdown": "alpha markdown\n",
+        ".hidden.md": "hidden file\n",
+        ".d/x.txt": "hidden folder\n",
+        "a/skip.py": "print('not a passage')\n",
+    }
+    for name, text in files.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    texts = [p.text for p in read_corpus(tmp_path)]
+    assert texts == ["hidden folder", "hidden file", "alpha slash", "alpha markdown", "alpha dash", "zeta"]

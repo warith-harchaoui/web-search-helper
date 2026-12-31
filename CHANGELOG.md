@@ -4,7 +4,7 @@
 
 ### Changed
 
-- **os-helper 5.0.0 is the new minimum.** `check-online` and the LLM judge call `osh.http_request`. `serve` starts and stops `php -S` with `osh.start_process` and `osh.stop_process`, so Ctrl-C now kills a server that ignores the polite stop after 30 seconds. `bench` runs PHP under `osh.system`.
+- **os-helper 5.2.0 is the new minimum.** A corpus folder is walked with `osh.recursive_glob(include_hidden=True)`, its files read in the same path order as before, dot files included. `check-online` and the LLM judge call `osh.http_request`. `serve` starts and stops `php -S` with `osh.start_process` and `osh.stop_process`, so Ctrl-C now kills a server that ignores the polite stop after 30 seconds. `bench` runs PHP under `osh.system`.
 - **The Windows console fix comes from os-helper** (`console_never_refuses_a_character()`), in place of the same three lines kept here.
 
 ## [0.6.0] - 2026-12-29

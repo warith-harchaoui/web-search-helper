@@ -17,7 +17,7 @@
 # tests/test_requirements_mirror_pyproject.py fails when they drift.
 
 # --- Suite dependency -----------------------------------------------------
-os-helper>=5.0.0
+os-helper>=5.2.0
 # --- Core runtime ---------------------------------------------------------
 click>=8.1
 numpy>=1.24

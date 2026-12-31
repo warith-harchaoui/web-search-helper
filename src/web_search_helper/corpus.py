@@ -121,7 +121,10 @@ def read_folder(folder: str | Path, target_words: int = 220) -> list[Passage]:
     """
     folder = Path(folder)
     out: list[Passage] = []
-    for f in sorted(folder.rglob("*")):
+    # key=Path keeps the order part by part ("a/b.md" before "a-b.md"), as
+    # sorting Path.rglob did; dot files and dot folders are read as before.
+    found = osh.recursive_glob(str(folder), "*", include_hidden=True)
+    for f in sorted(map(Path, found)):
         if not osh.file_exists(str(f)):
             continue
         suffix = f.suffix.lower()
