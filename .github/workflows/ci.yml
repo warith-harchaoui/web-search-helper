@@ -53,6 +53,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev,api,mcp]"
 
+      - name: Type check
+        # The pre-push gate runs mypy too: both judge the same thing.
+        run: python -m mypy src/web_search_helper
+
       - name: Run the tests
         run: python -m pytest
 

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **mypy runs clean on `src/web_search_helper`.** The pre-push gate and CI run it, with no change of behaviour.
+
 ## [0.7.0] - 2026-12-31
 
 ### Changed

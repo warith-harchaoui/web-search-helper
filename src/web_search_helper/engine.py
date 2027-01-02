@@ -164,7 +164,8 @@ def lexical(q: str, idx: Index) -> dict:
     df = [sum(1 for i in cands if tf[i][gi]) for gi in range(G)]
     idf = [math.log(1 + (N - d + 0.5) / (d + 0.5)) for d in df]
     k1, b, avg = 1.5, 0.75, idx.meta["avg_len"]
-    conj, union = [], []
+    conj: list[tuple[float, int]] = []
+    union: list[tuple[float, int]] = []
     for i in cands:
         s, matched = 0.0, 0
         for gi in range(G):

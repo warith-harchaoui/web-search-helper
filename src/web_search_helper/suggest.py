@@ -26,7 +26,8 @@ def suggest(idx: Index, questions: list[str], embedder, sug_min: float | None = 
     """Suggestions measured and written into ``idx.meta`` (in memory), and a report."""
     vecs = embedder.encode(questions) if questions else np.zeros((0, idx.meta["dim"]))
     r = idx.meta["ranking"]
-    sugs, report = [], []
+    sugs: list[dict] = []
+    report = []
     for q, v in zip(questions, vecs):
         v = np.asarray(v, dtype=np.float64)
         kw = lexical(q, idx)

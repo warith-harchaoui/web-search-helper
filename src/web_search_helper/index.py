@@ -80,6 +80,8 @@ class Index:
     postings: dict[str, list[tuple[int, int]]]
     lengths: list[int]
     first_vec: list[int] = field(default_factory=list)
+    # Word lengths cache, filled on first use by engine._by_length.
+    _by_length: dict[int, list[str]] | None = field(default=None, init=False, repr=False, compare=False)
 
     def __post_init__(self):
         if not self.first_vec:

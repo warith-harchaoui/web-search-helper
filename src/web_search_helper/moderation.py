@@ -32,6 +32,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from collections.abc import Mapping
 from functools import cache
 from importlib import resources
 
@@ -129,22 +130,22 @@ def screen(q: str, mod: dict | None) -> bool:
 # ------------------------------------------------------------- judge --
 
 
-def judge_config(env: dict | None = None) -> dict | None:
+def judge_config(env: Mapping[str, str] | None = None) -> dict | None:
     """The judge the Python door uses, from ``WSH_JUDGE_URL``, ``_MODEL``, ``_KEY``, ``_TIMEOUT``, ``_FAIL``.
 
     ``url`` is an OpenAI-compatible chat completions endpoint (a provider's,
     or a local server such as Ollama's ``http://localhost:11434/v1/chat/completions``).
     None when no URL is set.
     """
-    env = os.environ if env is None else env
-    if not env.get("WSH_JUDGE_URL"):
+    src: Mapping[str, str] = os.environ if env is None else env
+    if not src.get("WSH_JUDGE_URL"):
         return None
     return {
-        "url": env["WSH_JUDGE_URL"],
-        "model": env.get("WSH_JUDGE_MODEL", ""),
-        "key": env.get("WSH_JUDGE_KEY", ""),
-        "timeout": float(env.get("WSH_JUDGE_TIMEOUT", "8")),
-        "fail": env.get("WSH_JUDGE_FAIL", "open"),
+        "url": src["WSH_JUDGE_URL"],
+        "model": src.get("WSH_JUDGE_MODEL", ""),
+        "key": src.get("WSH_JUDGE_KEY", ""),
+        "timeout": float(src.get("WSH_JUDGE_TIMEOUT", "8")),
+        "fail": src.get("WSH_JUDGE_FAIL", "open"),
     }
 
 

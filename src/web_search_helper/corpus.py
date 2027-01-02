@@ -41,7 +41,7 @@ class Passage:
     meta: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
-        d = {"t": self.text, "c": self.doc, "s": self.section}
+        d: dict = {"t": self.text, "c": self.doc, "s": self.section}
         if self.url:
             d["u"] = self.url
         if self.meta:
